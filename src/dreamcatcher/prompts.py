@@ -95,18 +95,17 @@ _ASSIGNMENT_INPUT_PROMPT = """Assignment input for pull request #{pull_request}:
   {round_input}
 
 Read that JSON file. Read pull_request_state before anything else. If
-pull_request_state is MERGED or CLOSED, finish per your assignment's rules.
+pull_request_state is MERGED or CLOSED, wrap the assignment up.
 Otherwise {open_work} End your turn when done."""
 
 # What an open pull request's round does with its input.
-_RELAY_WORK = """act on every post in user_posts, if it holds any, per your
-assignment's rules."""
+_RELAY_WORK = """act on every post in user_posts, if it holds any."""
 
 # What an open pull request's round does after a round that did not finish. Its
 # input may hold nothing new, and the assignment is still not done.
 _CONTINUED_WORK = """continue the unfinished assignment from where you stopped,
-and act on every post in user_posts, if it holds any, per your assignment's
-rules. Empty user_posts and signals do not mean the assignment is complete."""
+and act on every post in user_posts, if it holds any. Empty user_posts and
+signals do not mean the assignment is complete."""
 
 _CONVERSATION_INPUT_PROMPT = """Issue-conversation input for GH{issue}:
 
@@ -132,7 +131,7 @@ _CAMPAIGN_INPUT_PROMPT = """Campaign input for parent issue GH{issue}:
   {round_input}
 
 Read that JSON file. Read `pull_request_state` before anything else. If it is
-MERGED or CLOSED, wrap up per your campaign's rules and end your turn.
+MERGED or CLOSED, wrap up and end your turn.
 
 The `pull_request` field names the campaign's pull request. Act on every entry
 in `user_posts`, the user's new posts on that pull request, and in
