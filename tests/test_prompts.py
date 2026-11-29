@@ -202,7 +202,7 @@ def test_an_open_assignment_after_a_round_that_did_not_finish_is_told_to_continu
 
     words = " ".join(prompt.split())
     assert "Some of what it did may already be done" in words
-    assert "If pull_request_state is MERGED or CLOSED, finish" in words
+    assert "If pull_request_state is MERGED or CLOSED, wrap the assignment up" in words
     assert (
         "Otherwise continue the unfinished assignment from where you stopped, and "
         "act on every post in user_posts" in words

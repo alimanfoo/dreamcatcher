@@ -39,6 +39,9 @@ the change.
 
 ### Fixed
 
+- Assignment and campaign round prompts no longer refer to skill rules
+  that may not exist.
+  ([#966](https://github.com/alimanfoo/dreamcatcher/pull/966))
 - The campaign guide now explains how to start over after closing a
   campaign's pull request without merging. Reopen the sub-issues you
   want redone, then remove and re-add the parent's campaign label.
