@@ -8,20 +8,24 @@ be. It is an enduring part of the project.
 
 The theory of use is short. One developer runs _dreamcatcher_ on their
 own machine, under their own GitHub account, against a repository they
-work in. They hand it work by labelling issues that are assigned to
-them, and the work is of three kinds: an assignment, where an agent
-implements the issue and brings it to a pull request; a campaign, where
-an agent called the lead takes up a parent issue whose sub-issues hold a
-planned body of work; and a conversation, where an agent investigates
-and answers on the issue. From then on the developer works as they would
-with a colleague, reviewing the pull request or replying on the issue.
+work in.
+
+They hand it work by labelling issues that are assigned to them, and the
+work is of three kinds: an assignment, where an agent implements the
+issue and brings it to a pull request; a campaign, where an agent called
+the lead takes up a parent issue whose sub-issues hold a planned body of
+work; and a conversation, where an agent investigates and answers on the
+issue. From then on the developer works as they would with a colleague,
+reviewing the pull request or replying on the issue.
+
 GitHub is where the work happens and where the user acts. The home page
 and the terminal are a window on what the daemon is doing, with the few
-controls GitHub has no place for: stop, cancel and retry. The agent
-hears only the user: a post or a comment from anyone else is never
-relayed to it as feedback. A campaign's lead works under the user's
-account, so an assignment's agent hears the lead's feedback as it hears
-the user's.
+controls GitHub has no place for: stop, cancel and retry.
+
+The agent hears only the user: a post or a comment from anyone else is
+never relayed to it as feedback. A campaign's lead works under the
+user's account, so an assignment's agent hears the lead's feedback as it
+hears the user's.
 
 The home page and the terminal stay calm. Each thing they show earns its
 place, nothing is said twice in one view, and what the user does not
@@ -56,10 +60,12 @@ enough to describe, and their time is better spent reviewing it than
 typing it. They assign the issue to themselves to indicate they have
 taken responsibility for working on it, and they put an assignment label
 on it to indicate they want an agent to implement it and select what
-type of agent. As soon as _dreamcatcher_ has available agent capacity,
-it sets up a working environment for the agent, including a worktree and
-a draft pull request on a branch of its own. _dreamcatcher_ then starts
-a new harness session, and the agent starts work in that branch.
+type of agent.
+
+As soon as _dreamcatcher_ has available agent capacity, it sets up a
+working environment for the agent, including a worktree and a draft pull
+request on a branch of its own. _dreamcatcher_ then starts a new harness
+session, and the agent starts work in that branch.
 
 The agent has enough information from the issue description to do a
 complete implementation, and it works through this, committing and
@@ -82,14 +88,17 @@ tell.
 The user merges when satisfied. GitHub closes the issue after a merge
 into the default branch. After a merge into another base branch,
 _dreamcatcher_ closes the issue before wrap-up and comments with a
-reference to the pull request. At the next update the agent has one last
-round to wrap up, which allows it to raise any issues for outstanding
-work not addressed in the pull request. Until that round starts, the
-assignment shows as waiting, awaiting wrap-up. The assignment then ends,
-and the update after removes its worktree and its local branch, so
-finished assignments do not fill the disk. Its record stays, so the home
-page and the assignment's page still show it, without a worktree to
-resume its session from.
+reference to the pull request.
+
+At the next update the agent has one last round to wrap up, which allows
+it to raise any issues for outstanding work not addressed in the pull
+request. Until that round starts, the assignment shows as waiting,
+awaiting wrap-up.
+
+The assignment then ends, and the update after removes its worktree and
+its local branch, so finished assignments do not fill the disk. Its
+record stays, so the home page and the assignment's page still show it,
+without a worktree to resume its session from.
 
 The value to the user is that they need only label an issue, wait for
 the pull request to be ready, then review it and iterate until happy
@@ -172,12 +181,15 @@ The agent has marked its pull request ready for review, but the checks
 have gone red: a test it did not run locally, or a lint rule it missed.
 The user would rather not read the CI log themselves, and they do not
 have to. The agent is woken to read the failure, fix it and push again.
+
 If the checks go red again, it gets one more go. After two attempts
 without a green build it stops trying and leaves the rest to the user,
 because two attempts without progress means it needs something it does
-not have. The card on the home page says the checks are still failing,
-and now the user reads the failure, and a post telling the agent what it
-is missing wakes it again.
+not have.
+
+The card on the home page says the checks are still failing, and now the
+user reads the failure, and a post telling the agent what it is missing
+wakes it again.
 
 A draft's checks wake nobody, because the agent has not finished, so
 only a pull request that is ready for review gets this treatment.
@@ -241,16 +253,24 @@ stretch is quicker for the user to do by hand than to explain. They
 cancel it, from its page or with `dreamcatcher cancel`. Any running
 round stops, no further round runs, and the pull request, branch and
 worktree are the user's to work on outside of _dreamcatcher_, and
-_dreamcatcher_ never removes them. The assignment's page shows where the
-worktree is and the command that picks up the agent's session by hand,
-should they want to carry on the conversation themselves. Once its round
-has stopped, the assignment's card on the home page, its page and
-`dreamcatcher view` show it as cancelled. While an open pull request is
-linked to close the issue, no new assignment starts. A cancel that lands
-as the wrap-up round finishes still keeps the worktree and branch the
-user's, and a cancel that comes after the wrap-up round changes nothing,
-so `dreamcatcher cancel` says that the assignment has already ended. The
-user finishes the branch and merges it, or closes it, as they would
+_dreamcatcher_ never removes them.
+
+The assignment's page shows where the worktree is and the command that
+picks up the agent's session by hand, should they want to carry on the
+conversation themselves.
+
+Once its round has stopped, the assignment's card on the home page, its
+page and `dreamcatcher view` show it as cancelled.
+
+While an open pull request is linked to close the issue, no new
+assignment starts.
+
+A cancel that lands as the wrap-up round finishes still keeps the
+worktree and branch the user's, and a cancel that comes after the
+wrap-up round changes nothing, so `dreamcatcher cancel` says that the
+assignment has already ended.
+
+The user finishes the branch and merges it, or closes it, as they would
 their own.
 
 The value to the user is that taking over is one click and nothing is
@@ -262,13 +282,17 @@ The agent's pull request is ready, and having read it the user does not
 want it: the approach is wrong, or the issue turned out to be a bad
 idea. Explaining what to change would take longer than starting over, or
 there is nothing to start over. They close the pull request without
-merging. At the next update the agent has its last round to wrap up, and
-the assignment ends. Until that round starts, the assignment shows as
+merging.
+
+At the next update the agent has its last round to wrap up, and the
+assignment ends. Until that round starts, the assignment shows as
 waiting, awaiting wrap-up. Its worktree and local branch are removed, as
 for a merged pull request, while the branch stays on GitHub with the
-closed pull request, and the issue stays open. If the user does want a
-fresh attempt, perhaps after rewriting the issue, they remove and re-add
-the assignment label, and a new assignment starts.
+closed pull request, and the issue stays open.
+
+If the user does want a fresh attempt, perhaps after rewriting the
+issue, they remove and re-add the assignment label, and a new assignment
+starts.
 
 The value to the user is that rejecting an agent's work is the same
 close button as rejecting anyone's.
@@ -302,25 +326,33 @@ The lead is given the current picture of the parent's sub-issues, with
 where each one's assignment stands, and the assignment routes that the
 running daemon offers. The lead dispatches assignments and reviews their
 pull requests into the campaign branch. When one merges, _dreamcatcher_
-closes its sub-issue during the assignment's wrap-up. The lead posts its
-messages to the user on the campaign's pull request. It marks every post
-apart from feedback on a sub-issue's pull request. Its final words stay
-in the feed. The home page's Campaigns tab shows the campaign's pull
-request and how many of the parent's sub-issues are closed out of the
-total. The terminal shows the same count below the campaign's status. On
-the home page, the sub-issue line also counts the cards under the
+closes its sub-issue during the assignment's wrap-up.
+
+The lead posts its messages to the user on the campaign's pull request.
+It marks every post apart from feedback on a sub-issue's pull request.
+Its final words stay in the feed.
+
+The home page's Campaigns tab shows the campaign's pull request and how
+many of the parent's sub-issues are closed out of the total. The
+terminal shows the same count below the campaign's status.
+
+On the home page, the sub-issue line also counts the cards under the
 campaign by the status that each shows, such as 6 working, 3 waiting and
 1 held, so the user sees the whole picture of the sub-issues without
 opening it. Every count comes from the latest update and the work's own
-records. The user expands the line to see every sub-issue, each with its
+records.
+
+The user expands the line to see every sub-issue, each with its
 assignment's card as the Assignments tab shows it and the card of each
 request for an assignment on it that has no open work, or, when it has
 neither, a sub-issue card with the sub-issue's number and title and
 whether it is open or closed. A closed sub-issue's title shows as
 quietly as ended work's, so it never looks like work still to do. The
 cards keep updating, and the sub-issues stay expanded until the user
-folds them. Once the campaign ends, it moves to the ended list with its
-own card alone, and the user goes to GitHub for the history.
+folds them.
+
+Once the campaign ends, it moves to the ended list with its own card
+alone, and the user goes to GitHub for the history.
 
 When the lead judges every sub-issue done, it can make and push its own
 changes before marking the campaign's pull request ready for review. The
@@ -457,19 +489,24 @@ finishes a round and no further round of it is due, the next update
 wakes the lead. So does a sub-issue added to or removed from the parent,
 closed or reopened, a pull request that changes its head, state or draft
 flag, checks that finish, a pull request that becomes mergeable, and an
-assignment that ends or falls into fault. Every change but a sub-issue
-added or removed waits until the sub-issue's assignment has no round
-running or due, so the lead is not woken while an assignment is still
-working, starting work wakes nothing, and neither do checks still
-running or changes on the default branch. Several changes reach the lead
-together in one round, beside any posts from the user on the campaign's
-pull request, and its input names each sub-issue that changed and what
-changed, with the whole current picture. A change that the lead could
-not yet be given, because it was working, in fault or waiting for an
-agent slot, reaches it in its next round, and a change that reverted
-meanwhile is not news. While a round is due for such changes, the
-campaign shows as waiting with how many sub-issues changed, and the
-round's trigger names each one with what changed.
+assignment that ends or falls into fault.
+
+Every change but a sub-issue added or removed waits until the
+sub-issue's assignment has no round running or due, so the lead is not
+woken while an assignment is still working, starting work wakes nothing,
+and neither do checks still running or changes on the default branch.
+
+Several changes reach the lead together in one round, beside any posts
+from the user on the campaign's pull request, and its input names each
+sub-issue that changed and what changed, with the whole current picture.
+
+A change that the lead could not yet be given, because it was working,
+in fault or waiting for an agent slot, reaches it in its next round, and
+a change that reverted meanwhile is not news.
+
+While a round is due for such changes, the campaign shows as waiting
+with how many sub-issues changed, and the round's trigger names each one
+with what changed.
 
 The value to the user is that the lead takes up each sub-issue's result
 as soon as it is ready, and never spends a round on work that is still
@@ -639,18 +676,24 @@ issues, and more of them than they have evenings. They want an agent
 working through the backlog while they review. They install
 _dreamcatcher_ as a tool, and make sure the GitHub CLI is signed in as
 them and Claude Code runs, because _dreamcatcher_ acts as whoever `gh`
-is signed in as and runs its agents through the harness. Then, in an
-ordinary clone's main checkout, they run `dreamcatcher init`. It checks
-what it will need, that it can push, commit and fetch the default
-branch, writes a default configuration with a route for each of the
-dream plugin's skills, installs the plugin, and creates the labels on
-GitHub, printing a line for each step. If a step fails, it says how to
-fix it, and the user fixes it and runs `init` again. Setup is
-interactive: `init` writes for the person at the terminal, and it is
-accepted that its output is not shaped for a file or another program to
-read. It ends by telling them to commit and push the configuration,
-which they do, along with anything an agent will need to build and test
-the project, because an agent sees only what is on the default branch.
+is signed in as and runs its agents through the harness.
+
+Then, in an ordinary clone's main checkout, they run
+`dreamcatcher init`. It checks what it will need, that it can push,
+commit and fetch the default branch, writes a default configuration with
+a route for each of the dream plugin's skills, installs the plugin, and
+creates the labels on GitHub, printing a line for each step.
+
+If a step fails, it says how to fix it, and the user fixes it and runs
+`init` again.
+
+Setup is interactive: `init` writes for the person at the terminal, and
+it is accepted that its output is not shaped for a file or another
+program to read.
+
+It ends by telling them to commit and push the configuration, which they
+do, along with anything an agent will need to build and test the
+project, because an agent sees only what is on the default branch.
 
 The default branch can have any name. If the user renames it on GitHub,
 _dreamcatcher_ follows the new name when it next prepares a round, and
@@ -677,51 +720,71 @@ every pull request to find out. So they open the home page, or run
 `dreamcatcher status` if they are already in a terminal. Every
 assignment, campaign and conversation has a card. So does every dispatch
 label that no work answers yet, and that card stands for the label until
-work starts for it. Each kind of work has a section, and within each the
-cards come in the order that deserves attention: anything in fault
-first, then what is working, then what is waiting to start, then what is
-idle, then what is held until something changes on GitHub, then anything
-the last update could not read, and after all of those the labels where
-nothing has started yet. Each card says why it is where it is. This pull
-request is ready for review. That campaign's pull request is still a
-draft, and its lead is awaiting feedback or sub-issue changes. This
-issue has not started because another pull request already claims it.
+work starts for it.
+
+Each kind of work has a section, and within each the cards come in the
+order that deserves attention: anything in fault first, then what is
+working, then what is waiting to start, then what is idle, then what is
+held until something changes on GitHub, then anything the last update
+could not read, and after all of those the labels where nothing has
+started yet.
+
+Each card says why it is where it is. This pull request is ready for
+review. That campaign's pull request is still a draft, and its lead is
+awaiting feedback or sub-issue changes. This issue has not started
+because another pull request already claims it.
+
 The pull requests the user needs to read are a click away, and ended
 work is folded under a collapsed list, so the page shows only what is
-live. The terminal gives each card a status row, with a count of ended
-work in place of the list. The row gives the work, or the issue and its
-label, its status, what GitHub holds, such as the pull request ready for
-review or the colleague who applied a label, and then what
-_dreamcatcher_ found or what the user has to do.
+live.
+
+The terminal gives each card a status row, with a count of ended work in
+place of the list. The row gives the work, or the issue and its label,
+its status, what GitHub holds, such as the pull request ready for review
+or the colleague who applied a label, and then what _dreamcatcher_ found
+or what the user has to do.
 
 On the home page, every card lays out its rows in the same order,
 whatever its state, so nothing moves as rows come and go. Its first row
 is what GitHub holds: the issue's number and title, and for an
 assignment or campaign its pull request and where that stands, such as a
 draft that conflicts. Pull request work shows the pull request there
-after it opens. A draft's text is subdued. A pull request that is ready
-for review shows in the theme's brighter text, so it stands out from a
-draft, and it keeps that text when it conflicts or its checks fail. The
-words "draft" and "ready" stay, so the user can tell them apart without
-the colour. A conversation's first row holds the issue and whether it is
-open or closed. The second row is what _dreamcatcher_ holds: the
-dispatch label, with the harness, model and effort that run the work,
-and then the work's status and the link to its page. Beneath that, a
-piece of work says what it is doing or what it waits for, and while a
-round runs or after a fault, the agent's latest output comes last. A
-piece of work that has ended says nothing beneath its second row, which
-gives how it ended in place of its status, so the card says once that it
-has ended and how. Pull request work ends completed or cancelled, and a
-conversation shows ended, with its issue closed on its first row.
+after it opens.
+
+A draft's text is subdued. A pull request that is ready for review shows
+in the theme's brighter text, so it stands out from a draft, and it
+keeps that text when it conflicts or its checks fail. The words "draft"
+and "ready" stay, so the user can tell them apart without the colour.
+
+A conversation's first row holds the issue and whether it is open or
+closed.
+
+The second row is what _dreamcatcher_ holds: the dispatch label, with
+the harness, model and effort that run the work, and then the work's
+status and the link to its page.
+
+Beneath that, a piece of work says what it is doing or what it waits
+for, and while a round runs or after a fault, the agent's latest output
+comes last.
+
+A piece of work that has ended says nothing beneath its second row,
+which gives how it ended in place of its status, so the card says once
+that it has ended and how. Pull request work ends completed or
+cancelled, and a conversation shows ended, with its issue closed on its
+first row.
+
 `dreamcatcher view` shows the same word in place of the status, with
 nothing beneath it, and its summary gives what GitHub holds, as the
 card's first row does: the work's pull request and where it stands, or a
 conversation's issue and whether it is open or closed, with what holds
-the work back. Every piece of work that has ended shows its title more
-quietly than live work does, here and within a campaign, so it draws
-less attention, and its links stay as clear as they are on any other
-card. A request card gives its issue at the top, with the issue's state
-and what GitHub says that holds the request back, such as an issue that
+the work back.
+
+Every piece of work that has ended shows its title more quietly than
+live work does, here and within a campaign, so it draws less attention,
+and its links stay as clear as they are on any other card.
+
+A request card gives its issue at the top, with the issue's state and
+what GitHub says that holds the request back, such as an issue that
 blocks it. Beneath that come its dispatch label and request status, and
 then, when there is any, what _dreamcatcher_ found or what the user has
 to do.
@@ -755,11 +818,15 @@ to read anything. Each theme has a small moving motif of its own: in
 Matrix a falling column of glyphs, and in Nature a falling dandelion
 seed on a light page and a firefly on a dark one. One motif moves in the
 page's side margins for each working agent, the same count that the
-agent capacity gives, and nothing moves there when no agent works. A tab
-with nothing active holds a calm field of the same motif beneath its
-hint, where the seeds rise rather than fall, so the field cannot be
-taken for work. No motif covers what the page says: in a window too
-narrow to leave room in the margins, the working motifs do not show.
+agent capacity gives, and nothing moves there when no agent works.
+
+A tab with nothing active holds a calm field of the same motif beneath
+its hint, where the seeds rise rather than fall, so the field cannot be
+taken for work.
+
+No motif covers what the page says: in a window too narrow to leave room
+in the margins, the working motifs do not show.
+
 Nothing moves when the user's system asks for reduced motion: the
 working motifs hide, and so do the rain and the seeds beneath an empty
 tab's hint, while the fireflies there stay as still points of light.
@@ -802,10 +869,12 @@ not want to wait for every agent to finish first, and they do not want
 to lose anything either. So they stop it: they press Ctrl-C, or on macOS
 and Linux they close its terminal, end it with `kill`, or shut the
 machine down. If they started the daemon under `nohup`, closing its
-terminal leaves it running, as `nohup` asks. Every running round ends,
-and shows as interrupted. When the daemon starts again, each interrupted
-round's work carries on in the same session, told that the previous
-round did not finish, and nothing the user posted in between is lost.
+terminal leaves it running, as `nohup` asks.
+
+Every running round ends, and shows as interrupted. When the daemon
+starts again, each interrupted round's work carries on in the same
+session, told that the previous round did not finish, and nothing the
+user posted in between is lost.
 
 The value to the user is that stopping the daemon is always safe,
 whatever the agents are in the middle of.
@@ -816,14 +885,16 @@ The user has been running the default recipe for a few weeks, and it is
 not quite right. Perhaps the assignments are burning through their usage
 allowance on small issues, or perhaps the hard ones come back half done.
 Either way, they want to try a different model, or a different reasoning
-effort, without giving up the recipe they have. So they open
-`dreamcatcher.toml` and add a second assignment route beside the first:
-a new label, with a recipe that names the cheaper model and a lower
-effort, or the stronger model and a higher one. They commit and push the
-file, so everyone watching the repository gets the same routes, and run
-`dreamcatcher init` to create the new label on GitHub. Then they stop
-the daemon and start it again, which is all it takes for the change to
-take effect, and nothing in progress is lost.
+effort, without giving up the recipe they have.
+
+So they open `dreamcatcher.toml` and add a second assignment route
+beside the first: a new label, with a recipe that names the cheaper
+model and a lower effort, or the stronger model and a higher one.
+
+They commit and push the file, so everyone watching the repository gets
+the same routes, and run `dreamcatcher init` to create the new label on
+GitHub. Then they stop the daemon and start it again, which is all it
+takes for the change to take effect, and nothing in progress is lost.
 
 From then on the label they put on an issue chooses the recipe. Small
 issues get the light label, hard ones the heavy one, and assignments
@@ -860,12 +931,15 @@ The user is not the only developer on the repository, and a teammate
 wants the same help. Nothing more needs setting up: the configuration
 and the labels are already in the repository, so the teammate clones it,
 runs `dreamcatcher init` and then `dreamcatcher run` on their own
-machine, and has an instance of their own. Each instance acts only on
-issues assigned to its own user, so the two never collide, and each
-user's agents run on their own machine, under their own account, on
-their own usage allowance. Each agent posts as the user it runs for and
-hears only that user, so a teammate's review of the user's pull request
-is read by the user, never by the agent.
+machine, and has an instance of their own.
+
+Each instance acts only on issues assigned to its own user, so the two
+never collide, and each user's agents run on their own machine, under
+their own account, on their own usage allowance.
+
+Each agent posts as the user it runs for and hears only that user, so a
+teammate's review of the user's pull request is read by the user, never
+by the agent.
 
 The person who will run the work applies the dispatch label themselves,
 once the issue is assigned to them, whether a teammate assigned it or
@@ -885,26 +959,32 @@ only that user.
 
 A new release is out. For a minor or patch release the user stops the
 daemon, installs the new version, and starts it again, and interrupted
-rounds carry on as the stop-and-start story says. Before a major release
-they read the changelog, because a major release may change the state
-format, and saved work does not carry across formats. In that case the
-release notes say what to do first. The user lets assignments and
-campaigns reach wrap-up or cancels them and finishes their pull requests
-by hand. They review the labels on open issues assigned to them and
-remove the ones whose work they want to leave ended. The new daemon can
-start fresh work from any remaining dispatch label whose request can
-start. A conversation can answer an old comment again, and an open pull
-request still claims its issue. The old state stays on disk untouched,
-and everything on GitHub stays where it is. Once they have finished with
-the old state, they can reclaim its disk by hand, as
+rounds carry on as the stop-and-start story says.
+
+Before a major release they read the changelog, because a major release
+may change the state format, and saved work does not carry across
+formats. In that case the release notes say what to do first.
+
+The user lets assignments and campaigns reach wrap-up or cancels them
+and finishes their pull requests by hand. They review the labels on open
+issues assigned to them and remove the ones whose work they want to
+leave ended. The new daemon can start fresh work from any remaining
+dispatch label whose request can start. A conversation can answer an old
+comment again, and an open pull request still claims its issue.
+
+The old state stays on disk untouched, and everything on GitHub stays
+where it is. Once they have finished with the old state, they can
+reclaim its disk by hand, as
 [Reclaim disk from an earlier state format](compatibility.md#reclaim-disk-from-an-earlier-state-format)
-describes. Across a change of state format, the user also stops every
-standalone view, such as `dreamcatcher web` or a refreshing
-`dreamcatcher status`, and starts again from the new installation any
-they still want. The web page that `dreamcatcher run` serves stops with
-its daemon, so it needs no extra step. A view reads only the records of
-its own state format, so one left running from the old installation may
-show stale status, and _dreamcatcher_ does not promise to notice.
+describes.
+
+Across a change of state format, the user also stops every standalone
+view, such as `dreamcatcher web` or a refreshing `dreamcatcher status`,
+and starts again from the new installation any they still want. The web
+page that `dreamcatcher run` serves stops with its daemon, so it needs
+no extra step. A view reads only the records of its own state format, so
+one left running from the old installation may show stale status, and
+_dreamcatcher_ does not promise to notice.
 
 The value to the user is that a minor upgrade is a restart, and a major
 one tells them in advance what it will cost.
@@ -967,14 +1047,16 @@ A colleague assigns an issue to the user and puts a dispatch label on it
 too, by mistake or because they expect that to hand the work over.
 Nothing starts on the user's machine, so no agent runs under the user's
 account or on their usage allowance before the user has seen the issue.
-The colleague sees the label on the issue and nothing else. The user
-sees the issue's request card on the home page and its row in
+The colleague sees the label on the issue and nothing else.
+
+The user sees the issue's request card on the home page and its row in
 `dreamcatcher status`, held, saying that the issue is labelled by that
 colleague and telling the user to remove and re-add the label
 themselves. The same goes for a bot, and for an account that has since
-been deleted, which the card cannot name. A colleague who puts back the
-label of a paused conversation leaves it held, and its card says so in
-the same words.
+been deleted, which the card cannot name.
+
+A colleague who puts back the label of a paused conversation leaves it
+held, and its card says so in the same words.
 
 If the user wants the work, they need to take the label off and put it
 back on themselves, and it starts at the next update. They then need to
@@ -1023,8 +1105,11 @@ and pushes a commit of their own to the agent's branch while the
 assignment is still open. _dreamcatcher_ does nothing about it. The
 agent finds the branch has moved when it next pushes, and agents usually
 work out what happened and build on the user's commit, but nothing told
-it. If the pull request is ready for review and the checks go red on the
+it.
+
+If the pull request is ready for review and the checks go red on the
 user's commit, the agent is woken to fix that as if it were its own.
+
 Otherwise the push wakes nobody, so if the user wants the agent to carry
 on from their commit, they need to say so in a post on the pull request.
 If they wanted only their fix in, they need do nothing.
@@ -1103,10 +1188,14 @@ so it cannot tell where that sub-issue stands. The campaign's card shows
 its sub-issues as unknown, and the lead starts no round even if a post
 is waiting on the campaign's pull request. This keeps it from working
 from a picture that leaves the sub-issue out or confuses it with a local
-issue of the same number. A lead that could otherwise take a round shows
-as unknown, naming the sub-issue that is in another repository. The user
-needs to remove that sub-issue from the parent, or move the issue into
-this repository, and the next update gives the lead the whole picture.
+issue of the same number.
+
+A lead that could otherwise take a round shows as unknown, naming the
+sub-issue that is in another repository.
+
+The user needs to remove that sub-issue from the parent, or move the
+issue into this repository, and the next update gives the lead the whole
+picture.
 
 ### Naming work that is not there
 
@@ -1125,14 +1214,16 @@ can be cancelled.
 GitHub is down, or rate-limited, or the network is. The update's reads
 fail, nothing starts, and nothing is lost. A failed listing shows among
 the scheduler failures on the status report while the daemon runs, and a
-failed read for one piece of work or one request shows on its card. When
-a campaign's sub-issues, or their assignments, cannot all be read, its
-card shows its sub-issues as unknown in place of the closed count, and
-its lead starts no round from the partial picture. A lead that is not
-working or in fault shows as unknown too, with the failed read;
-otherwise the lead keeps its status. The next update tries again. Work
-whose round is already running carries on, and its pushes and posts fail
-or succeed as GitHub allows.
+failed read for one piece of work or one request shows on its card.
+
+When a campaign's sub-issues, or their assignments, cannot all be read,
+its card shows its sub-issues as unknown in place of the closed count,
+and its lead starts no round from the partial picture. A lead that is
+not working or in fault shows as unknown too, with the failed read;
+otherwise the lead keeps its status.
+
+The next update tries again. Work whose round is already running carries
+on, and its pushes and posts fail or succeed as GitHub allows.
 
 GitHub also records who applied a label a few seconds after the label
 appears on the issue. An update that reads in between cannot tell who
@@ -1145,12 +1236,15 @@ The next update reads it again.
 The agent's harness hits a usage limit, is overloaded, or crashes
 mid-round. The round errors, with the harness's words in the feed. If
 the harness cannot be started at all, the round errors with the reason,
-and no harness is left running. The next update gives the work its input
-again. If that round errors too, the work is in fault, so a problem that
-two attempts did not clear does not burn more attempts. Nothing runs for
-it, not even the wrap-up round after a merge, until the user fixes the
-cause and retries, from the work's page or with `dreamcatcher retry`. If
-two pieces of work are in fault at once, a global cooldown begins and
+and no harness is left running.
+
+The next update gives the work its input again. If that round errors
+too, the work is in fault, so a problem that two attempts did not clear
+does not burn more attempts. Nothing runs for it, not even the wrap-up
+round after a merge, until the user fixes the cause and retries, from
+the work's page or with `dreamcatcher retry`.
+
+If two pieces of work are in fault at once, a global cooldown begins and
 the daemon starts nothing for a while, because two faults suggest a
 shared cause such as an exhausted allowance. When the cooldown ends, the
 faults it saw are cleared and the daemon tries that work again.
@@ -1211,15 +1305,19 @@ accepted it and wraps up once the issue is closed.
 The disk is full or a folder is unwritable. A write that fails once a
 round is recorded, while it is prepared or its harness starts, errors
 the round with the reason, and the next update gives the work its input
-again. A write that fails anywhere else in an update, such as recording
-new work, recording that a conversation has ended or writing the
-daemon's own record of the update, stops the daemon. It prints what
-failed, ends its running rounds as Ctrl-C does, and leaves the record of
-the last complete update in place. The user frees the disk or fixes the
-folder and starts the daemon again, and each interrupted round's work
-carries on as it does after any stop. No more than that is handled, and
-that is accepted, because a disk that will not write is the user's to
-fix, and nothing _dreamcatcher_ holds is the only copy of anything.
+again.
+
+A write that fails anywhere else in an update, such as recording new
+work, recording that a conversation has ended or writing the daemon's
+own record of the update, stops the daemon. It prints what failed, ends
+its running rounds as Ctrl-C does, and leaves the record of the last
+complete update in place.
+
+The user frees the disk or fixes the folder and starts the daemon again,
+and each interrupted round's work carries on as it does after any stop.
+No more than that is handled, and that is accepted, because a disk that
+will not write is the user's to fix, and nothing _dreamcatcher_ holds is
+the only copy of anything.
 
 ### An ended piece of work's worktree is not removed
 
@@ -1263,13 +1361,14 @@ A record or feed under `.dreamcatcher/` will not read back, because
 something outside _dreamcatcher_ changed it. A home page, assignment
 page, campaign page or conversation page that is already open keeps the
 content and status it last showed. A warning on it says that the refresh
-failed and why. The warning describes only the failed refresh. Until a
-refresh succeeds, the page cannot say what the work is doing now: the
-agent may have finished or stopped meanwhile, and the unreadable file
-may affect the daemon too. The page keeps trying, and once a refresh
-succeeds the warning goes and any new output shows once. Nothing repairs
-the record, and that is accepted, because the cause is outside
-_dreamcatcher_ and the terminal reports the same reason.
+failed and why. The warning describes only the failed refresh.
+
+Until a refresh succeeds, the page cannot say what the work is doing
+now: the agent may have finished or stopped meanwhile, and the
+unreadable file may affect the daemon too. The page keeps trying, and
+once a refresh succeeds the warning goes and any new output shows once.
+Nothing repairs the record, and that is accepted, because the cause is
+outside _dreamcatcher_ and the terminal reports the same reason.
 
 A page can also lose its server. The web server that `dreamcatcher run`
 starts stops with the daemon, whether the user stopped it or an update
