@@ -1,6 +1,7 @@
 # Compatibility and upgrades
 
-v10.0.0 uses state format 9. Every v9 release used state format 8.
+v10.1.0 uses state format 9, as v10.0.0 did. Saved work from v10.0.0
+continues after the upgrade. Every v9 release used state format 8.
 v7.0.0 and v8.0.0 used state format 7, v6.0.0 through v6.3.0 used state
 format 6, v5.0.0 through v5.6.2 used state format 5, and v4.0.0 used
 state format 4. Saved work does not carry across from one format to the

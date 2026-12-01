@@ -703,7 +703,7 @@ the tab of its kind.
 
 The home page gives each theme a motif, drawn by the macros in
 `templates/partials/motifs.html`. The home view carries the count of
-running agents, the macros give each motif its place and timing, and
+working agents, the macros give each motif its place and timing, and
 each theme's stylesheet gives it its look. A working motif's place is a
 distance from the window's edge in the mockup, and the stylesheet scales
 each horizontal place and movement to the side margin between the

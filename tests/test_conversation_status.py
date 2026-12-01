@@ -352,7 +352,7 @@ def test_a_live_round_shows_a_paused_conversation_as_working(
     report = read_status_report(state=conversation_state, clock=lambda: LOOKED_AT)
     found = report.work_statuses[0]
 
-    assert report.running_agents == 1
+    assert report.working_agents == 1
     assert report.describe_section(
         kind=AgentWorkKind.CONVERSATION
     ) == AgentWorkStatusSection(heading="conversations", guidance=None)

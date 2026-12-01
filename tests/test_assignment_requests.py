@@ -65,7 +65,7 @@ CAMPAIGN_LABEL = "dream:big"
 def compose_config(
     *, labels: Sequence[str], campaign_labels: Sequence[str] = ()
 ) -> DreamcatcherConfig:
-    """Return a config that routes each label to the same harness recipe."""
+    """Return a config that routes each label to the same dispatch recipe."""
     return DreamcatcherConfig.model_validate(
         {
             "assignment": [{"label": label, "claude": SETTINGS} for label in labels],
