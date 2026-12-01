@@ -222,9 +222,18 @@ run does, in this order:
    conversation's answer or records that an assignment or campaign has
    completed.
 
-An agent round is a _dreamcatcher_ concept. It is not a [turn](#turn), a
-tool call, or the harness session itself. An agent round has a number
-which identifies its position within one piece of agent work.
+An agent round is a _dreamcatcher_ concept. It holds one [turn](#turn),
+but is not itself a turn, a tool call, or the harness session. An agent
+round has a number which identifies its position within one piece of
+agent work.
+
+### Turn
+
+A **turn** is the agent's whole response to one prompt: every model call
+and tool call from the prompt until the model answers without asking for
+another tool. The agent then **ends its turn**, and its harness
+invocation exits. One harness invocation holds one turn, so an agent
+round holds one turn, with what _dreamcatcher_ does before and after it.
 
 ### Round outcome
 
@@ -376,8 +385,8 @@ request, which is its request card.
 ### Working motif and calm field
 
 A **working motif** is the small moving figure that the web home page
-shows in the gutter beside the page's text for each working agent: a
-falling column of glyphs in Matrix, and in Nature a falling dandelion
+shows in the side margin beside the page's text for each working agent:
+a falling column of glyphs in Matrix, and in Nature a falling dandelion
 seed on a light page or a firefly on a dark one.
 
 A **calm field** is the field of the same theme's motif beneath the hint
@@ -840,24 +849,3 @@ a person to read.
 The status report never schedules work and is never an input to
 scheduling. Scheduling and reporting must nevertheless interpret the
 same underlying facts consistently.
-
-## Ambiguous terms
-
-Some words mean different things in the tools that _dreamcatcher_ works
-with. _dreamcatcher_ does not name its own concepts with them, and uses
-them only in the sense that each section here gives.
-
-### Turn
-
-The two agent harnesses use "turn" differently. Claude Code calls each
-call of the model, with the tool calls that its output asks for, a turn,
-so one harness invocation holds many turns; its `--max-turns` option and
-the `num_turns` in its result count them. Codex calls the agent's whole
-response to one prompt a turn, so one harness invocation holds one, from
-`turn.started` to `turn.completed`.
-
-In either sense, the agent **ends its turn** when the model answers
-without asking for another tool, and its harness invocation then exits.
-_dreamcatcher_ uses the word only in that phrase and to name a harness's
-own events, such as Codex's `turn.failed`. A round is not a turn in
-either sense.

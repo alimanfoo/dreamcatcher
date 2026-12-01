@@ -3,7 +3,7 @@ Campaign input for parent issue GH20:
   round-input.json
 
 Read that JSON file. Read `pull_request_state` before anything else. If it is
-MERGED or CLOSED, wrap up per your campaign's rules and end your turn.
+MERGED or CLOSED, wrap up and end your turn.
 
 The `pull_request` field names the campaign's pull request. Act on every entry
 in `user_posts`, the user's new posts on that pull request, and in
