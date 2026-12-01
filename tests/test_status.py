@@ -188,7 +188,7 @@ def test_an_empty_instance_reports_unknown_capacity_and_no_work(tmp_path):
     assert found.latest_update_finished is None
     assert found.scheduler_failures == ()
     assert found.daemon.max_agents is None
-    assert found.running_agents == 0
+    assert found.working_agents == 0
     assert found.active_global_cooldown is None
     assert found.request_statuses == []
     assert found.work_statuses == []
@@ -324,7 +324,7 @@ def test_a_live_round_reports_work_and_its_latest_output(held_state):
     status = found.work_statuses[0]
 
     assert found.daemon.pid == os.getpid()
-    assert found.running_agents == 1
+    assert found.working_agents == 1
     assert status.value is AgentWorkStatusValue.WORKING
     assert status.detail == "round 1, start, running 1h 59m, last output 1h 58m ago"
     assert status.latest_output == "[Bash] pytest"

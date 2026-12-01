@@ -221,7 +221,7 @@ class DreamcatcherStatusReport:
     daemon: DreamcatcherDaemonStatus
     latest_update_finished: datetime | None
     scheduler_failures: Sequence[str]
-    running_agents: int
+    working_agents: int
     active_global_cooldown: GlobalCooldown | None
     request_statuses: Sequence[RequestStatus]
     work_statuses: Sequence[AgentWorkStatus]
@@ -245,7 +245,7 @@ class DreamcatcherStatusReport:
             if daemon.max_agents is None
             else StatusFact(
                 label="agent capacity",
-                value=f"{self.running_agents} of {daemon.max_agents} working",
+                value=f"{self.working_agents} of {daemon.max_agents} working",
             ),
             None
             if cooldown is None
@@ -445,7 +445,7 @@ def read_status_report(
             if scheduler_record is None or not daemon.is_running
             else tuple(scheduler_record.failures)
         ),
-        running_agents=sum(status.is_working for status in work_statuses),
+        working_agents=sum(status.is_working for status in work_statuses),
         active_global_cooldown=(
             None if scheduler_record is None else scheduler_record.cooldown
         ),

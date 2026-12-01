@@ -29,6 +29,8 @@ the change.
 
 ## Unreleased
 
+## [v10.1.0](https://github.com/alimanfoo/dreamcatcher/releases/tag/v10.1.0) — 2026-12-01
+
 ### Changed
 
 - `dreamcatcher init` leaves guidance for starting work to the status
@@ -36,6 +38,9 @@ the change.
 - The web pages refresh every second, so the next-update countdown
   advances one second at a time.
   ([#962](https://github.com/alimanfoo/dreamcatcher/pull/962))
+- The Nature theme's work page heading is smaller. It uses the same
+  proportion to the body text as the Matrix theme's.
+  ([#960](https://github.com/alimanfoo/dreamcatcher/pull/960))
 
 ### Fixed
 
