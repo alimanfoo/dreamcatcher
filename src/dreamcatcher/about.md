@@ -79,12 +79,13 @@ termination signal with `kill`; `dreamcatcher status` will show whether
 a daemon is running, and its process ID. A round that is still running
 will be interrupted, and the next daemon run will give it the same input
 again. If the daemon crashes or is killed outright, the next daemon run
-will end any round it left running and give that round's input again.
-The daemon writes its log to standard output, so to keep it running
-after you close the terminal, you can start it with `nohup` and send its
-output to a file. After you upgrade dreamcatcher, restart the daemon,
-because a running daemon keeps the code it started with. A dream plugin
-upgrade takes effect from the next round.
+will end any round it left running and give that round's input again. On
+macOS and Linux, to keep the daemon running after its terminal closes or
+an agent session ends, start it with `nohup` in the background, with its
+output sent to a file. The daemon writes its log to standard output.
+After you upgrade dreamcatcher, restart the daemon, because a running
+daemon keeps the code it started with. A dream plugin upgrade takes
+effect from the next round.
 
 ## Asking for work
 

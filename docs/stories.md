@@ -665,10 +665,12 @@ service and writes no file.
 
 From that the agent learns that a label or post from the user's account
 counts as the user's, so it can ask for work and give feedback for the
-user when the user allows it. It also learns which work it can leave
-alone: an assignment carries its pull request to ready for review and
-looks after it while it waits, and a campaign's lead carries the
-sub-issues through to merge and raises decisions for the user.
+user when the user allows it. It learns how to start the daemon on macOS
+and Linux so it can outlive the agent's session. It also learns which
+work it can leave alone: an assignment carries its pull request to ready
+for review and looks after it while it waits, and a campaign's lead
+carries the sub-issues through to merge and raises decisions for the
+user.
 
 The value to the user is that an agent which already helps them can
 learn _dreamcatcher_ in one read, and hand work to it without the user
