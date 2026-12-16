@@ -32,9 +32,9 @@ class CampaignChildAssignment(DreamcatcherDocument):
     The pull request is the one that a round of the assignment opened, and the
     observed pull request is what the tick read of it. An assignment that has
     ended or is in fault has its pull request read by no tick.
-    `finished_turn` is the number of the newest round that consumed its input,
-    as a successful or a stopped round does. The round input keeps the fault
-    flag's published name, `is_fault`, which a lead's skill may read.
+    `round` is the number of the newest round, whatever its outcome, or None
+    before the first round. The round input keeps the fault flag's published
+    name, `is_fault`, which a lead's skill may read.
     """
 
     model_config = ConfigDict(validate_by_name=True, serialize_by_alias=True)
@@ -42,7 +42,7 @@ class CampaignChildAssignment(DreamcatcherDocument):
     identifier: str
     pull_request: PositiveInt | None
     observed_pull_request: ObservedPullRequest | None
-    finished_turn: PositiveInt | None
+    round: PositiveInt | None
     ending: AgentWorkEndReason | None
     is_in_fault: bool = Field(alias="is_fault")
 
@@ -153,9 +153,8 @@ def _list_assignment_changes(
     """Return what changed of a settled child's assignment.
 
     The child hands back when it was not settled before, or when its assignment
-    or the newest round of it that consumed its input differs. A replacement
-    shares nothing with the assignment it replaced, so every fact it holds is a
-    change.
+    or its newest round differs. A replacement shares nothing with the
+    assignment it replaced, so every fact it holds is a change.
     """
     before = (
         previous.assignment
@@ -164,11 +163,7 @@ def _list_assignment_changes(
         else None
     )
     changes = []
-    if (
-        before is None
-        or not previous.is_settled
-        or before.finished_turn != current.finished_turn
-    ):
+    if before is None or not previous.is_settled or before.round != current.round:
         changes.append(CampaignChildChange.HANDBACK)
     if current.observed_pull_request is not None:
         changes += _list_pull_request_changes(

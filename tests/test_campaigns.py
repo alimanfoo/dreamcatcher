@@ -134,7 +134,7 @@ def compose_child_assignment(**fields) -> CampaignChildAssignment:
             "identifier": "GH21-20260923-010000-assignment",
             "pull_request": 52,
             "observed_pull_request": REVIEWED,
-            "finished_turn": 1,
+            "round": 1,
             "ending": None,
             "is_fault": False,
         }
@@ -176,13 +176,13 @@ CHANGES = CampaignChildChange
         ),
         (
             [compose_child(is_settled=False)],
-            [compose_child(assignment=compose_child_assignment(finished_turn=2))],
+            [compose_child(assignment=compose_child_assignment(round=2))],
             [CHANGES.HANDBACK],
         ),
         ([compose_child(is_settled=False)], [compose_child()], [CHANGES.HANDBACK]),
         (
             [compose_child()],
-            [compose_child(assignment=compose_child_assignment(finished_turn=2))],
+            [compose_child(assignment=compose_child_assignment(round=2))],
             [CHANGES.HANDBACK],
         ),
         (
@@ -194,9 +194,7 @@ CHANGES = CampaignChildChange
             [compose_child(assignment=ENDED)],
             [
                 compose_child(
-                    assignment=compose_child_assignment(
-                        identifier=REPLACEMENT, finished_turn=1
-                    )
+                    assignment=compose_child_assignment(identifier=REPLACEMENT, round=1)
                 )
             ],
             [CHANGES.HANDBACK, CHANGES.PULL_REQUEST, CHANGES.CHECK_COMPLETION],
@@ -385,7 +383,7 @@ def test_a_removed_child_notifies_after_the_current_children():
                     is_settled=False,
                     state=IssueState.CLOSED,
                     assignment=compose_child_assignment(
-                        finished_turn=2,
+                        round=2,
                         observed_pull_request=compose_reviewed_pull_request(
                             head="b2", merge_state=PullRequestMergeState.CLEAN
                         ),

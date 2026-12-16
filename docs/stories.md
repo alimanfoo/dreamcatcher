@@ -491,6 +491,11 @@ closed or reopened, a pull request that changes its head, state or draft
 flag, checks that finish, a pull request that becomes mergeable, and an
 assignment that ends or falls into fault.
 
+If the user retries a sub-issue's assignment and it returns to fault,
+the lead hears that it handed back again. If the lead last saw it in
+fault, the handback is the only change when the rest of the picture
+matches.
+
 Every change but a sub-issue added or removed waits until the
 sub-issue's assignment has no round running or due, so the lead is not
 woken while an assignment is still working, starting work wakes nothing,
