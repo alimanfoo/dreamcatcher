@@ -3,6 +3,7 @@
 import logging
 from collections.abc import Callable, Generator
 from contextlib import contextmanager, suppress
+from dataclasses import dataclass
 from datetime import datetime, tzinfo
 from functools import partial
 from urllib.parse import quote
@@ -55,12 +56,26 @@ from dreamcatcher.web.views import (
 
 _HTMX_STOP_POLLING_STATUS = 286
 _DEFAULT_WEB_THEME = "nature"
-_WEB_THEME_MARKS = {"matrix": "phosphor", "nature": "ink"}
-_WEB_THEMES = tuple(_WEB_THEME_MARKS)
 _CROSS_ORIGIN_POST_RESPONSE = (
     "Requests that change agent work must come from this dreamcatcher page.",
     403,
 )
+
+
+@dataclass(frozen=True, kw_only=True)
+class _WebThemeAssets:
+    mark_filename: str
+    extra_asset_stem: str | None = None
+
+
+_NATURE_ASSETS = _WebThemeAssets(
+    mark_filename="dreamcatcher-mark-ink.png", extra_asset_stem="nature"
+)
+_WEB_THEMES = {
+    "matrix": _WebThemeAssets(mark_filename="dreamcatcher-mark-phosphor.png"),
+    "nature": _NATURE_ASSETS,
+    "dusk": _NATURE_ASSETS,
+}
 
 
 def _create_app(
@@ -386,8 +401,8 @@ def _configure_web_theme(*, app: Flask, state: StateDirectory) -> None:
         else:
             theme = _DEFAULT_WEB_THEME
         return {
-            "mark": _WEB_THEME_MARKS[theme],
             "theme": theme,
+            "theme_assets": _WEB_THEMES[theme],
             "themes": _WEB_THEMES,
         }
 
