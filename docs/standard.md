@@ -126,6 +126,13 @@ progress towards the standard. Meeting the criteria is.
 
 ### Clarity
 
+**True names.** Each name in the code follows the
+[naming conventions](https://github.com/alimanfoo/dreamcatcher/blob/main/AGENTS.md#naming-conventions).
+
+- Measure: names in `src/` and `tests/` that break the conventions.
+- Bar: zero.
+- Check: review.
+
 **One vocabulary.**
 
 - Measure: disagreements the consistency review reports between two
