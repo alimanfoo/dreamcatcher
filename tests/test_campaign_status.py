@@ -509,7 +509,7 @@ def test_each_child_of_an_active_campaign_has_its_assignment_and_requests(state)
                     identifier=assignment,
                     pull_request=52,
                     observed_pull_request=None,
-                    finished_turn=None,
+                    round=None,
                     ending=None,
                     is_in_fault=False,
                 )
@@ -617,7 +617,7 @@ def test_a_child_shows_the_newest_local_assignment_at_its_issue(state, recorded)
                     identifier=recorded,
                     pull_request=52,
                     observed_pull_request=None,
-                    finished_turn=None,
+                    round=None,
                     ending=None,
                     is_fault=False,
                 )

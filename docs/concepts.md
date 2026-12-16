@@ -570,8 +570,8 @@ selects these changes:
 
 - **added** or **removed**: the sub-issue joined or left the parent;
 - **issue state**: the sub-issue was closed or reopened;
-- **handback**: the sub-issue's assignment, the newest round of it that
-  consumed its input, or whether the sub-issue is settled differs;
+- **handback**: the sub-issue's assignment, its newest round, or whether
+  the sub-issue is settled differs;
 - **pull request**: the pull request's state, draft flag or head
   differs;
 - **check completion**: some checks ran and none still runs, and the

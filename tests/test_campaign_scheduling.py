@@ -1377,7 +1377,7 @@ def compose_child_assignment(**fields) -> CampaignChildAssignment:
             "identifier": CHILD_ASSIGNMENT,
             "pull_request": 52,
             "observed_pull_request": None,
-            "finished_turn": None,
+            "round": None,
             "ending": None,
             "is_fault": False,
         }
@@ -1461,13 +1461,13 @@ def test_a_working_child_has_work_running_and_its_pull_request_observed(
         compose_child(
             is_settled=False,
             assignment=compose_child_assignment(
-                observed_pull_request=DRAFT_PULL_REQUEST, finished_turn=1
+                observed_pull_request=DRAFT_PULL_REQUEST, round=2
             ),
         )
     ]
 
 
-def test_a_settled_child_names_its_last_finished_turn_and_its_checks(
+def test_a_settled_child_names_its_newest_round_and_its_checks(
     campaign_scheduler, harnesses
 ):
     scheduler, gh = campaign_scheduler
@@ -1501,7 +1501,7 @@ def test_a_settled_child_names_its_last_finished_turn_and_its_checks(
                     check_result=CheckResult.RUNNING,
                     has_running_checks=True,
                 ),
-                finished_turn=2,
+                round=2,
             ),
         )
     ]
@@ -1520,9 +1520,7 @@ def test_a_faulted_child_keeps_its_pull_request_but_has_no_fresh_read(
     offer_children(gh=gh, children=[compose_sub_issue(number=FIRST_CHILD)])
 
     assert observe_children(scheduler=scheduler) == [
-        compose_child(
-            assignment=compose_child_assignment(finished_turn=1, is_fault=True)
-        )
+        compose_child(assignment=compose_child_assignment(round=3, is_fault=True))
     ]
 
 
@@ -1549,7 +1547,7 @@ def test_an_ended_child_assignment_stays_visible_as_ended(
         compose_child(
             state=IssueState.CLOSED,
             assignment=compose_child_assignment(
-                finished_turn=1, ending=AgentWorkEndReason.COMPLETED
+                round=1, ending=AgentWorkEndReason.COMPLETED
             ),
         )
     ]
@@ -1572,7 +1570,9 @@ def test_a_cancelled_child_still_stopping_has_work_running(
     assert observe_children(scheduler=scheduler) == [
         compose_child(
             is_settled=False,
-            assignment=compose_child_assignment(ending=AgentWorkEndReason.CANCELLED),
+            assignment=compose_child_assignment(
+                round=1, ending=AgentWorkEndReason.CANCELLED
+            ),
         )
     ]
 
@@ -1605,7 +1605,7 @@ def test_a_replacement_assignment_takes_the_place_of_the_one_it_replaced(
         compose_child(
             is_settled=False,
             assignment=compose_child_assignment(
-                identifier=replacement, pull_request=None
+                identifier=replacement, pull_request=None, round=1
             ),
         )
     ]
@@ -1636,7 +1636,7 @@ def test_a_lead_round_is_given_the_children_that_its_update_observed(
     assert given.children == [
         compose_child(
             assignment=compose_child_assignment(
-                observed_pull_request=DRAFT_PULL_REQUEST, finished_turn=1
+                observed_pull_request=DRAFT_PULL_REQUEST, round=1
             )
         ),
         compose_child(issue=SECOND_CHILD, title=f"Stage {SECOND_CHILD}"),
@@ -1738,7 +1738,7 @@ def test_a_new_campaign_waits_for_a_complete_picture_of_its_children(
 WORKING = compose_child(
     is_settled=False,
     assignment=compose_child_assignment(
-        observed_pull_request=DRAFT_PULL_REQUEST, finished_turn=1
+        observed_pull_request=DRAFT_PULL_REQUEST, round=2
     ),
 )
 UNSTARTED = compose_child(issue=SECOND_CHILD, title=f"Stage {SECOND_CHILD}")
@@ -1789,7 +1789,7 @@ def test_a_child_that_settles_wakes_the_lead_once_with_the_whole_picture(
     assert given.children == [
         compose_child(
             assignment=compose_child_assignment(
-                observed_pull_request=DRAFT_PULL_REQUEST, finished_turn=2
+                observed_pull_request=DRAFT_PULL_REQUEST, round=2
             )
         ),
         UNSTARTED,
@@ -1806,7 +1806,7 @@ def test_a_working_child_wakes_no_lead_round(campaign_scheduler, harnesses):
         children=[
             compose_child(
                 assignment=compose_child_assignment(
-                    observed_pull_request=DRAFT_PULL_REQUEST, finished_turn=1
+                    observed_pull_request=DRAFT_PULL_REQUEST, round=1
                 )
             )
         ],
@@ -1839,7 +1839,7 @@ def test_a_failed_check_that_makes_a_repair_due_wakes_no_lead_round(
         children=[
             compose_child(
                 assignment=compose_child_assignment(
-                    observed_pull_request=reviewed, finished_turn=1
+                    observed_pull_request=reviewed, round=1
                 )
             )
         ],
@@ -1894,7 +1894,7 @@ def test_a_settled_childs_merge_state_wakes_the_lead_only_into_mergeable(
         children=[
             compose_child(
                 assignment=compose_child_assignment(
-                    observed_pull_request=observed_given, finished_turn=1
+                    observed_pull_request=observed_given, round=1
                 )
             )
         ],
@@ -2116,6 +2116,49 @@ def test_a_child_in_fault_wakes_the_lead_once_no_round_runs(
             issue=FIRST_CHILD,
             changes=[CampaignChildChange.HANDBACK, CampaignChildChange.FAULT],
         )
+    ]
+
+
+def test_a_child_that_faults_again_after_retry_hands_back(
+    campaign_scheduler, harnesses
+):
+    scheduler, gh = campaign_scheduler
+    state = scheduler.context.state
+    settle_lead(state=state)
+    write_child_assignment(state=state, endings=[ERRORED, ERRORED])
+    offer_parent(gh=gh)
+    offer_children(gh=gh, children=[compose_sub_issue(number=FIRST_CHILD)])
+    script_lead_turn(harnesses=harnesses)
+    tick(scheduler=scheduler)
+    finish(scheduler=scheduler)
+
+    [assignment] = read_agent_work_at_issue(state=state, issue=FIRST_CHILD)
+    retried_at = ERRORED.at + timedelta(minutes=1)
+    request_agent_work_retry(work=assignment, at=retried_at)
+    for number in (3, 4):
+        started = retried_at + timedelta(minutes=number)
+        write_round(
+            directory=assignment.directory,
+            number=number,
+            record=AgentRoundRecord(
+                number=number,
+                started=started,
+                pid=number,
+                ending=HarnessErroredAgentRoundEnding(
+                    at=started + timedelta(seconds=1), status=1
+                ),
+            ),
+        )
+    script_lead_turn(harnesses=harnesses)
+
+    woken = tick(scheduler=scheduler)
+    finish(scheduler=scheduler)
+
+    assert woken.launched_agent_work_identifiers == [
+        compose_campaign_identifier(issue=PARENT)
+    ]
+    assert read_lead_input(scheduler=scheduler, number=3).notifications == [
+        compose_notification(issue=FIRST_CHILD, changes=[CampaignChildChange.HANDBACK])
     ]
 
 

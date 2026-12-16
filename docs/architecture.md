@@ -310,8 +310,8 @@ sub-issue is settled when no assignment round of it is running and the
 first pass made none due, where a request that may start an assignment
 counts as a round due. Its assignment's entry names the assignment, its
 pull request, what the first pass read of that pull request, the newest
-round that consumed its input, its ending and whether it is in fault. An
-assignment that has ended or is in fault keeps its pull request's
+round's number if it has a round, its ending and whether it is in fault.
+An assignment that has ended or is in fault keeps its pull request's
 number, but the first pass read nothing of it. No sub-issue's pull
 request is read a second time. The observation fails when the sub-issue
 read fails, when a sub-issue is in another repository, whose work this
@@ -784,22 +784,21 @@ of their identities.
 
 `state.py` owns the top-level paths within `.dreamcatcher/` and the
 mechanics required to bootstrap that directory. The modules that own
-agent work and rounds name the files within their own directories. A
-state-format constant selects the versioned root, currently
-`.dreamcatcher/v9/`, so one format never reads another format's files.
-The shared `.dreamcatcher/daemon.lock` stays outside that root, so
-daemons using different formats from v5 on use the same lock. The daemon
-acquires an operating-system lock on that empty file before it starts
-work. After every wait, the daemon verifies that the path still names
-the file that it acquired and stops before another tick when it does
-not. A reader asks whether the lock is held. The kernel releases the
-lock when the daemon's process ends, so neither a reused PID nor a clock
-change can make a dead daemon look live. A v4 daemon takes no such lock.
-It writes its PID to `.dreamcatcher/daemon.pid` and treats that file as
-a mutex, so it does not see this lock. The module should remain
-deliberately small. It must not contain collections of issues or
-assignments selected for work, scheduling decisions, or status
-projections.
+agent work and rounds name the files within their own directories. The
+state-format constant selects `.dreamcatcher/vN/` for format `N`, so one
+format never reads another format's files. The shared
+`.dreamcatcher/daemon.lock` stays outside that root, so daemons using
+different formats from v5 on use the same lock. The daemon acquires an
+operating-system lock on that empty file before it starts work. After
+every wait, the daemon verifies that the path still names the file that
+it acquired and stops before another tick when it does not. A reader
+asks whether the lock is held. The kernel releases the lock when the
+daemon's process ends, so neither a reused PID nor a clock change can
+make a dead daemon look live. A v4 daemon takes no such lock. It writes
+its PID to `.dreamcatcher/daemon.pid` and treats that file as a mutex,
+so it does not see this lock. The module should remain deliberately
+small. It must not contain collections of issues or assignments selected
+for work, scheduling decisions, or status projections.
 
 The on-disk layout follows ownership:
 
