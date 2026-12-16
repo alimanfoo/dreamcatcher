@@ -141,7 +141,7 @@ def test_an_assignment_with_no_pull_request_yet_needs_its_first_round(tmp_path):
     assert find_next_round_input(state=state) == OPENS_PULL_REQUEST
 
 
-def test_a_first_round_that_failed_before_its_pull_request_is_tried_again(
+def test_a_first_round_that_errored_before_its_pull_request_is_tried_again(
     tmp_path,
 ):
     configure(root=tmp_path)
@@ -224,7 +224,7 @@ def test_an_interruption_breaks_an_error_sequence(state, gh):
     assert isinstance(resume, PullRequestRoundInput)
 
 
-def test_an_assignment_whose_last_round_failed_is_carried_on_with_its_status(state, gh):
+def test_an_assignment_whose_last_round_errored_recovers_with_its_status(state, gh):
     write_assignment_round(directory=state.work / ASSIGNMENT_ID, number=1, status=2)
 
     resume = find_next_round_input(state=state)
@@ -523,7 +523,7 @@ def test_a_last_round_carries_what_the_user_said_before_the_merge(state, gh):
     ]
 
 
-def test_an_assignment_whose_last_round_wound_it_up_needs_nothing(state, gh):
+def test_an_assignment_whose_last_round_was_wrap_up_needs_nothing(state, gh):
     write_assignment_round(directory=state.work / ASSIGNMENT_ID, number=1)
     write_assignment_round(
         directory=state.work / ASSIGNMENT_ID, number=2, round_input=MERGED_INPUT
@@ -533,7 +533,7 @@ def test_an_assignment_whose_last_round_wound_it_up_needs_nothing(state, gh):
     assert find_next_round_input(state=state) is None
 
 
-def test_a_last_round_that_was_carried_on_is_still_the_last_round(state, gh):
+def test_a_recovered_round_is_still_the_last_round(state, gh):
     write_assignment_round(directory=state.work / ASSIGNMENT_ID, number=1)
     write_round(
         directory=state.work / ASSIGNMENT_ID,

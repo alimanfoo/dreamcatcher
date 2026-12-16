@@ -305,7 +305,7 @@ def fabricate_campaigns(*, state: StateDirectory) -> list[RequestRow]:
 
     The idle campaign's row holds its children, whose assignments and request
     the rows also hold. The rows also hold a labelled parent whose campaign has
-    not started, and one queued behind open blockers, one of them in another
+    not started, and one held by open blockers, one of them in another
     repository.
     """
     for issue in (60, 61):
@@ -379,7 +379,7 @@ ONE_POST_INPUT = PullRequestRoundInput(
 
 # What an assignment round given the input of one that did not finish was given,
 # when that input held no posts.
-CARRY_ON_INPUT = PullRequestRoundInput(
+RECOVER_INPUT = PullRequestRoundInput(
     pull_request=52,
     pull_request_state=PullRequestState.OPEN,
     pull_request_head=HEAD,
@@ -507,7 +507,7 @@ def fabricate_everything(
         state=state,
         issue=9,
         records=[compose_ended_round(minute=1, status=1), capped],
-        round_inputs={2: CARRY_ON_INPUT},
+        round_inputs={2: RECOVER_INPUT},
     )
     write_feed(
         directory=faulted_directory,

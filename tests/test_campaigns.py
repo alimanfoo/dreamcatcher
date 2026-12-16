@@ -81,7 +81,7 @@ def read_parent_campaign(*, state: StateDirectory) -> AgentWork:
 
 
 @pytest.mark.parametrize("is_second_round_delivered", [True, False])
-def test_the_delivered_input_is_the_newest_that_took_its_turn(
+def test_the_delivered_input_belongs_to_the_newest_round_that_consumed_it(
     tmp_path, is_second_round_delivered
 ):
     state = StateDirectory(root=tmp_path)

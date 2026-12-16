@@ -222,7 +222,7 @@ def test_conversation_detail_shows_settings_session_and_round_but_no_revision(
     assert "claude --resume recovered-session" in shown
 
 
-def test_conversation_detail_shows_a_failed_round(tmp_path):
+def test_conversation_detail_shows_an_errored_round(tmp_path):
     state = StateDirectory(root=tmp_path)
     fabricate_conversation(state=state, status=2, is_paused=False)
     written = StringIO()
@@ -609,7 +609,7 @@ def test_status_counts_an_ended_conversation(tmp_path):
     assert "answered" not in shown
 
 
-def test_a_view_of_a_closed_conversation_shows_ended_and_never_waits(tmp_path):
+def test_a_view_of_an_ended_conversation_shows_ended_and_never_waits(tmp_path):
     state = StateDirectory(root=tmp_path)
     fabricate_conversation(state=state)
     end_conversation(state=state)

@@ -436,7 +436,7 @@ def test_a_blank_result_gives_no_final_output(result):
     )
 
 
-def test_a_round_that_failed_closes_with_what_went_wrong():
+def test_a_round_that_errored_closes_with_what_went_wrong():
     line = compose_stream_line(
         type="result",
         subtype="success",
