@@ -17,8 +17,14 @@ describes.
 
 The new daemon starts with empty local state in `.dreamcatcher/v10/` and
 leaves `.dreamcatcher/v9/` on disk. Before restarting, remove dispatch
-labels for work you do not want to start again. Open pull requests still
-claim their linked issues and can be finished by hand.
+labels for work you do not want to start again. A conversation that
+starts afresh can answer earlier comments again. An open pull request
+holds its issue only when GitHub links it to close that issue. A
+sub-issue pull request into a campaign branch may lack that link.
+
+If a custom campaign skill reads `finished_turn` in its round input,
+update it to read `round`, which gives the sub-issue assignment's newest
+round number regardless of the outcome.
 
 ## Upgrade from v9 to v10.0.0
 

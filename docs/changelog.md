@@ -52,6 +52,14 @@ the change.
   in their input. A sub-issue that is retried and returns to fault hands
   back even if the lead last saw it in fault.
   ([#979](https://github.com/alimanfoo/dreamcatcher/pull/979))
+- `dreamcatcher about` explains how to launch the daemon on macOS and
+  Linux so it can outlive an agent session.
+  ([#986](https://github.com/alimanfoo/dreamcatcher/pull/986))
+
+### Fixed
+
+- Browser translation leaves the Matrix rain's glyphs and line breaks
+  intact. ([#980](https://github.com/alimanfoo/dreamcatcher/pull/980))
 
 ## [v10.1.0](https://github.com/alimanfoo/dreamcatcher/releases/tag/v10.1.0) — 2026-12-01
 
