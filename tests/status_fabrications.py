@@ -224,7 +224,7 @@ def _compose_campaign_child(
     issue: int,
     state: IssueState,
     is_settled: bool,
-    finished_turn: int | None = None,
+    round: int | None = None,
     ending: AgentWorkEndReason | None = None,
 ) -> CampaignChild:
     """Return one child of the idle campaign's parent, with the issue's assignment.
@@ -239,12 +239,12 @@ def _compose_campaign_child(
         is_settled=is_settled,
         assignment=(
             None
-            if finished_turn is None and ending is None
+            if round is None and ending is None
             else CampaignChildAssignment(
                 identifier=f"GH{issue}-{ASSIGNMENT_TIMESTAMP}-assignment",
                 pull_request=52,
                 observed_pull_request=None,
-                finished_turn=finished_turn,
+                round=round,
                 ending=ending,
                 is_in_fault=False,
             )
@@ -260,12 +260,10 @@ CAMPAIGN_CHILDREN = [
         issue=63,
         state=IssueState.CLOSED,
         is_settled=True,
-        finished_turn=2,
+        round=2,
         ending=AgentWorkEndReason.COMPLETED,
     ),
-    _compose_campaign_child(
-        issue=64, state=IssueState.OPEN, is_settled=False, finished_turn=1
-    ),
+    _compose_campaign_child(issue=64, state=IssueState.OPEN, is_settled=False, round=1),
     _compose_campaign_child(issue=65, state=IssueState.OPEN, is_settled=False),
     _compose_campaign_child(issue=66, state=IssueState.OPEN, is_settled=True),
     _compose_campaign_child(issue=69, state=IssueState.CLOSED, is_settled=True),

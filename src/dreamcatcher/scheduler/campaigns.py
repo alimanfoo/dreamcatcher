@@ -238,14 +238,7 @@ def _observe_child_assignment(
             if isinstance(finding, PullRequestFinding)
             else None
         ),
-        finished_turn=next(
-            (
-                record.number
-                for record in reversed(assignment.rounds)
-                if record.ending is not None and not record.is_unfinished
-            ),
-            None,
-        ),
+        round=assignment.rounds[-1].number if assignment.rounds else None,
         ending=None if assignment.ending is None else assignment.ending.reason,
         is_in_fault=is_in_fault,
     )

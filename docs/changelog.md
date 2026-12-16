@@ -29,6 +29,20 @@ the change.
 
 ## Unreleased
 
+### Breaking
+
+- Saved work now uses state format 10 in `.dreamcatcher/v10/`. Finish
+  ongoing work or plan to take it over by hand before upgrading, and
+  [restart the daemon and views](compatibility.md#upgrade-from-state-format-9-to-10).
+  ([#979](https://github.com/alimanfoo/dreamcatcher/pull/979))
+
+### Changed
+
+- Campaign leads see each sub-issue assignment's newest round as `round`
+  in their input. A sub-issue that is retried and returns to fault hands
+  back even if the lead last saw it in fault.
+  ([#979](https://github.com/alimanfoo/dreamcatcher/pull/979))
+
 ## [v10.1.0](https://github.com/alimanfoo/dreamcatcher/releases/tag/v10.1.0) — 2026-12-01
 
 ### Changed
