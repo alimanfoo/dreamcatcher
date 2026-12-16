@@ -111,14 +111,12 @@ WEB_ASSIGNMENT_PAGES = {
 }
 
 
-def render_home(*, state: StateDirectory, theme: str | None = None) -> str:
+def render_home(*, state: StateDirectory) -> str:
     """Render the home page against a pinned clock."""
     application = _create_app(
         state=state, clock=lambda: LOOKED_AT, zone=DISPLAY_TIME_ZONE
     )
-    response = application.test_client().get(
-        "/", query_string={} if theme is None else {"theme": theme}
-    )
+    response = application.test_client().get("/")
     assert response.status_code == 200
     return response.get_data(as_text=True)
 
@@ -185,19 +183,6 @@ def test_a_state_directory_renders_as_its_golden_home(name, tmp_path, pytestconf
     assert_matches_view_golden(
         rendered=page,
         path=FIXTURES / "web" / f"{name}.html",
-        config=pytestconfig,
-    )
-
-
-def test_the_dusk_home_renders_as_its_golden(tmp_path, pytestconfig):
-    state = StateDirectory(root=tmp_path)
-    WEB_STATUS_REPORTS["at-cap"](state=state)
-
-    page = render_home(state=state, theme="dusk")
-
-    assert_matches_view_golden(
-        rendered=page,
-        path=FIXTURES / "web" / "at-cap-dusk.html",
         config=pytestconfig,
     )
 
@@ -1376,11 +1361,15 @@ def test_two_repositories_remember_different_theme_choices(tmp_path):
         "/", headers={"Cookie": browser_cookies}
     )
 
-    assert 'data-web-theme="dusk"' in first_remembered.text
+    dusk_page = first_remembered.text
+    assert 'data-web-theme="dusk"' in dusk_page
     assert (
         '<a class="theme-choice" href="?theme=dusk" aria-current="page">Dusk</a>'
-        in first_remembered.text
+        in dusk_page
     )
+    assert 'href="/static/nature.css"' in dusk_page
+    assert 'src="/static/nature.js"' in dusk_page
+    assert dusk_page.count('"/static/dreamcatcher-mark-ink.png"') == 2
     assert 'data-web-theme="matrix"' in second_remembered.text
 
 

@@ -856,13 +856,12 @@ html[data-web-theme="dusk"] {
   --round-current-surface: rgba(233, 177, 131, 0.9);
   --interrupted: #e9cb93;
   --code-surface: rgba(236, 230, 220, 0.055);
-  --moon-opacity: 0;
   --moon-x: 50%;
 }
 
 html[data-web-theme="dusk"] body::before {
   background: var(--moon-background);
-  opacity: var(--moon-opacity);
+  opacity: calc(1 - var(--sun-opacity));
 }
 
 html[data-web-theme="dusk"] .falling-seed,
