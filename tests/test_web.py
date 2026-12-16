@@ -1395,6 +1395,7 @@ def test_matrix_rains_one_column_for_each_working_agent(tmp_path):
     assert working is not None
     assert int(working[1]) > 0
     assert page.count('class="rain-column"') == int(working[1])
+    assert '<div class="working-motifs" aria-hidden="true" translate="no">' in page
 
 
 def test_working_motifs_beyond_the_places_share_them_out_of_phase(tmp_path):
@@ -1444,6 +1445,9 @@ def test_only_a_tab_with_nothing_active_holds_a_calm_field(
 
     assert page.count('<p class="empty">') == empty_tabs
     assert page.count('class="calm-field"') == empty_tabs
+    assert page.count('<div class="calm-field" aria-hidden="true" translate="no">') == (
+        empty_tabs
+    )
 
 
 def test_github_links_open_in_a_new_tab(tmp_path):
