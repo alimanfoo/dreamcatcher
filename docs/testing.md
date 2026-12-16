@@ -97,15 +97,17 @@ To debug a test without the limit, pass
 
 ## What CI runs
 
-For every push and pull request to `main`, the
+For every push to `main` and every pull request, the
 [CI workflow](https://github.com/alimanfoo/dreamcatcher/blob/main/.github/workflows/ci.yml)
-runs the default suite on Linux, macOS and Windows with the encoding
-gate and 100% branch coverage. A separate Linux job runs the browser
-tests in Chromium. CI also runs the repository checks on Linux and
-Windows. On all three operating systems it builds the sdist, builds the
-wheel from the sdist, and invokes the command that the wheel installs.
-The checks include a strict build of the documentation site. CI does not
-run the live GitHub integration tests.
+runs the default suite on Linux and Windows with the encoding gate and
+100% branch coverage. Pushes to `main` also test every supported Python
+on macOS; pull requests into `main` test the oldest and newest there. A
+separate Linux job runs the browser tests in Chromium. CI also runs the
+repository checks on Linux and Windows. It builds the sdist, builds the
+wheel from the sdist, and invokes the installed command on Linux and
+Windows, as well as on macOS for pushes and pull requests to `main`. The
+checks include a strict build of the documentation site. CI does not run
+the live GitHub integration tests.
 
 For every push to `main`, the
 [docs workflow](https://github.com/alimanfoo/dreamcatcher/blob/main/.github/workflows/docs.yml)
