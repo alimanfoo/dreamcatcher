@@ -136,17 +136,6 @@ def identify_label(*, name: str) -> str:
     return name.casefold()
 
 
-def _identify_routes[Route: _DispatchRoute](
-    *, labels: list[str], routes: list[Route]
-) -> list[Route]:
-    """Return configured routes matching the observed labels."""
-    routes_by_identity = {identify_label(name=route.label): route for route in routes}
-    identities = sorted(
-        {identify_label(name=label) for label in labels} & routes_by_identity.keys()
-    )
-    return [routes_by_identity[identity] for identity in identities]
-
-
 class DreamcatcherConfig(DreamcatcherDocument):
     """Model a repository's agent-work configuration."""
 
@@ -172,9 +161,15 @@ class DreamcatcherConfig(DreamcatcherDocument):
         self, *, kind: AgentWorkKind, labels: list[str]
     ) -> list[DispatchRoute]:
         """Return the routes of one kind matching the observed labels."""
-        return _identify_routes(
-            labels=labels, routes=[route for route in self.routes if route.kind is kind]
+        routes_by_identity = {
+            identify_label(name=route.label): route
+            for route in self.routes
+            if route.kind is kind
+        }
+        identities = sorted(
+            {identify_label(name=label) for label in labels} & routes_by_identity.keys()
         )
+        return [routes_by_identity[identity] for identity in identities]
 
     @model_validator(mode="after")
     def _require_one_route_per_label(self) -> Self:

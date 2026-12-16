@@ -35,7 +35,6 @@ from dreamcatcher.agent_work import (
     AgentWorkEnding,
     AgentWorkEndReason,
     PullRequestDispatchRequest,
-    PullRequestWorkRecord,
     create_agent_work,
     read_agent_work_at_issue,
     record_harness_session_identifier,
@@ -174,12 +173,6 @@ def route(checkout):
     return read_dreamcatcher_config(root=checkout).assignment[0]
 
 
-def read_assignment_record(*, state):
-    """Return the record that the assignment wrote about itself."""
-    record = state.work / ASSIGNMENT_ID / "work.json"
-    return PullRequestWorkRecord.model_validate_json(record.read_text(encoding="utf-8"))
-
-
 def test_an_assignment_cuts_a_worktree_of_its_own_under_the_state_directory(
     state, route
 ):
@@ -240,9 +233,8 @@ def test_a_codex_assignment_records_its_recipes_config(state, route):
         at=PINNED,
     )
 
-    assert read_assignment_record(state=state).harness_config == {
-        "model_context_window": 1000000
-    }
+    [recorded] = read_assignments(state=state)
+    assert recorded.record.harness_config == {"model_context_window": 1000000}
 
 
 def test_an_assignment_records_its_settled_dispatch_recipe(state, route):
@@ -254,7 +246,8 @@ def test_an_assignment_records_its_settled_dispatch_recipe(state, route):
         at=PINNED,
     )
 
-    assert read_assignment_record(state=state) == assignment.record
+    [recorded] = read_assignments(state=state)
+    assert recorded.record == assignment.record
     assert assignment.record.issue == 12
     assert assignment.record.title == "The issue title"
     assert assignment.record.dispatch_label == "dream:smith"
