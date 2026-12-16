@@ -217,9 +217,17 @@ def test_a_work_record_that_is_not_an_object_is_reportable(tmp_path):
 
 
 @pytest.mark.parametrize("kind", [AgentWorkKind.ASSIGNMENT, AgentWorkKind.CAMPAIGN])
-@pytest.mark.parametrize("is_missing", [True, False], ids=["missing", "null"])
-def test_pull_request_work_cannot_be_read_without_an_application_time(
-    tmp_path, kind, is_missing
+@pytest.mark.parametrize(
+    "application",
+    [
+        {},
+        {"label_applied_at": None},
+        {"label_applied_at": LABEL_APPLIED_AT.replace(tzinfo=None).isoformat()},
+    ],
+    ids=["missing", "null", "no-offset"],
+)
+def test_pull_request_work_cannot_be_read_with_an_invalid_application_time(
+    tmp_path, kind, application
 ):
     state = StateDirectory(root=tmp_path)
     if kind is AgentWorkKind.ASSIGNMENT:
@@ -228,10 +236,8 @@ def test_pull_request_work_cannot_be_read_without_an_application_time(
         directory = write_campaign(state=state, issue=12)
     path = directory / "work.json"
     record = json.loads(path.read_bytes())
-    if is_missing:
-        del record["label_applied_at"]
-    else:
-        record["label_applied_at"] = None
+    del record["label_applied_at"]
+    record.update(application)
     path.write_bytes(json.dumps(record).encode("utf-8"))
 
     with pytest.raises(
