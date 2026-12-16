@@ -64,13 +64,15 @@ _CROSS_ORIGIN_POST_RESPONSE = (
 
 @dataclass(frozen=True, kw_only=True)
 class _WebThemeAssets:
-    mark: str
+    mark_filename: str
     extra_asset_stem: str | None = None
 
 
-_NATURE_ASSETS = _WebThemeAssets(mark="ink", extra_asset_stem="nature")
+_NATURE_ASSETS = _WebThemeAssets(
+    mark_filename="dreamcatcher-mark-ink.png", extra_asset_stem="nature"
+)
 _WEB_THEMES = {
-    "matrix": _WebThemeAssets(mark="phosphor"),
+    "matrix": _WebThemeAssets(mark_filename="dreamcatcher-mark-phosphor.png"),
     "nature": _NATURE_ASSETS,
     "dusk": _NATURE_ASSETS,
 }

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ view.repository if view is defined else "dreamcatcher" }} · dreamcatcher</title>
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='dreamcatcher-mark-' ~ theme_assets.mark ~ '.png') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename=theme_assets.mark_filename) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='matrix.css') }}">
 {% if theme_assets.extra_asset_stem %}
     <link rel="stylesheet" href="{{ url_for('static', filename=theme_assets.extra_asset_stem ~ '.css') }}">
