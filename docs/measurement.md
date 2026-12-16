@@ -22,6 +22,7 @@ the pass over open issues ran beside this measurement.
 | No unused exports          | 31 public definitions without a direct named importer, as at v10.0.0   | met     |       |
 | One way                    | The start instruction now has one home; no derivation added            | met     |       |
 | No suppressions            | 0 `noqa`, 0 `type: ignore`, 3 platform pragmas                         | met     |       |
+| True names                 | Criterion added after this measurement                                 | pending |       |
 | One vocabulary             | 1 disagreement found and fixed; replaced words remain in test names    | not met | #968  |
 | True documents             | 1 architecture statement corrected                                     | met     |       |
 | Docs by purpose            | Tutorials, task guides, references and explanations remain separate    | met     |       |

@@ -4,7 +4,6 @@ import re
 from collections.abc import Iterator
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Literal
 
 import pytest
 from playwright.sync_api import Locator, Page, expect
@@ -30,6 +29,8 @@ from dreamcatcher.scheduler.models import SchedulerRecord
 from dreamcatcher.state import StateDirectory
 
 pytestmark = pytest.mark.browser
+
+THEMES = ("matrix", "nature", "dusk")
 
 # Keyboard scrolling animates, so wait for two frames to agree on the position.
 SETTLED_SCROLL_TOP = """async feed => {
@@ -315,15 +316,10 @@ def read_colour(*, locator: Locator) -> str:
     return locator.evaluate("element => getComputedStyle(element).color")
 
 
-@pytest.mark.parametrize("color_scheme", ["light", "dark"])
-@pytest.mark.parametrize("theme", ["matrix", "nature"])
+@pytest.mark.parametrize("theme", THEMES)
 def test_an_ended_card_has_a_quieter_title_and_the_same_links(
-    page: Page,
-    live_web: str,
-    theme: str,
-    color_scheme: Literal["light", "dark"],
+    page: Page, live_web: str, theme: str
 ) -> None:
-    page.emulate_media(color_scheme=color_scheme)
     page.goto(f"{live_web}/?theme={theme}")
     page.locator("#assignment-panel details.ended-work summary").click()
     ended = page.locator("#GH12-20260819-184158-assignment")
@@ -340,15 +336,10 @@ def test_an_ended_card_has_a_quieter_title_and_the_same_links(
         ), link
 
 
-@pytest.mark.parametrize("color_scheme", ["light", "dark"])
-@pytest.mark.parametrize("theme", ["matrix", "nature"])
+@pytest.mark.parametrize("theme", THEMES)
 def test_a_card_pull_request_state_is_not_underlined(
-    page: Page,
-    live_web: str,
-    theme: str,
-    color_scheme: Literal["light", "dark"],
+    page: Page, live_web: str, theme: str
 ) -> None:
-    page.emulate_media(color_scheme=color_scheme)
     page.goto(f"{live_web}/?theme={theme}")
     pull_request_state = page.locator(f"#{BROWSER_ASSIGNMENT_IDENTIFIER} .pr-chip")
     expect(pull_request_state).to_be_visible()
@@ -374,7 +365,7 @@ def expand_campaign(*, page: Page) -> Locator:
     return children
 
 
-@pytest.mark.parametrize("theme", ["matrix", "nature"])
+@pytest.mark.parametrize("theme", THEMES)
 def test_a_closed_sub_issue_has_the_quieter_title_of_an_ended_card(
     page: Page, live_web: str, theme: str
 ) -> None:
@@ -491,7 +482,7 @@ def test_a_child_assignment_shows_its_new_output_in_both_tabs(
     )
 
 
-@pytest.mark.parametrize("theme", ["matrix", "nature"])
+@pytest.mark.parametrize("theme", THEMES)
 def test_a_round_that_names_sub_issues_keeps_its_summary_beside_its_number(
     page: Page, live_web: str, tmp_path: Path, theme: str
 ) -> None:
@@ -654,9 +645,9 @@ def test_switching_theme_keeps_the_selected_home_tab(page: Page, live_web: str) 
     page.goto(live_web)
     page.get_by_role("tab", name="Campaigns").click()
 
-    page.get_by_role("link", name="Nature").click()
+    page.get_by_role("link", name="Dusk").click()
 
-    expect(page).to_have_url(f"{live_web}/?theme=nature#campaign")
+    expect(page).to_have_url(f"{live_web}/?theme=dusk#campaign")
     expect(page.get_by_role("tab", name="Campaigns")).to_have_attribute(
         "aria-selected", "true"
     )
@@ -752,7 +743,7 @@ def test_a_refresh_that_reaches_no_server_keeps_the_page_and_points_to_the_termi
     expect(alert).to_be_hidden(timeout=5_000)
 
 
-@pytest.mark.parametrize("theme", ["matrix", "nature"])
+@pytest.mark.parametrize("theme", THEMES)
 @pytest.mark.parametrize(
     "identifier",
     [BROWSER_ASSIGNMENT_IDENTIFIER, "GH8-20260819-184158-conversation"],
@@ -850,13 +841,12 @@ def test_a_tail_refresh_hides_the_detail_once_the_work_ends(
     expect(detail).to_be_hidden()
 
 
-def test_dark_nature_uses_the_dusk_palette_and_follows_the_night(
+def test_dusk_uses_its_dark_palette_and_the_moon_follows_the_night(
     page: Page,
     live_web: str,
 ) -> None:
-    page.emulate_media(color_scheme="dark")
     page.clock.install(time=datetime(2026, 10, 11, 20, 0))
-    page.goto(live_web)
+    page.goto(f"{live_web}/?theme=dusk")
 
     expect(page.locator("html")).to_have_css("background-color", "rgb(26, 24, 48)")
     expect(page.locator("body")).to_have_css("color", "rgb(236, 230, 220)")
@@ -907,48 +897,36 @@ def test_dark_nature_uses_the_dusk_palette_and_follows_the_night(
         "rgba(236, 230, 220, 0.56)",
     )
 
-    page.emulate_media(color_scheme="light")
-    expect(page.locator("html")).to_have_css("background-color", "rgb(239, 230, 214)")
 
-
-def test_nature_shows_exactly_one_of_sun_and_moon_at_each_boundary(
-    page: Page,
-    live_web: str,
+@pytest.mark.parametrize(
+    ("theme", "opacities"),
+    [("nature", ("0", "1", "1", "0")), ("dusk", ("1", "0", "0", "1"))],
+)
+def test_nature_shows_the_sun_by_day_and_dusk_shows_the_moon_by_night(
+    page: Page, live_web: str, theme: str, opacities: tuple[str, ...]
 ) -> None:
     page.clock.install(time=datetime(2026, 10, 11, 5, 59))
-    page.goto(live_web)
+    page.goto(f"{live_web}/?theme={theme}")
 
-    root = page.locator("html")
-    steps = (
-        (None, "0", "1"),
-        ("00:01:00", "1", "0"),
-        ("11:59:00", "1", "0"),
-        ("00:01:00", "0", "1"),
-    )
-    for advance, sun_opacity, moon_opacity in steps:
+    body = page.locator("body")
+    advances = (None, "00:01:00", "11:59:00", "00:01:00")
+    for advance, expected_opacity in zip(advances, opacities, strict=True):
         if advance is not None:
             page.clock.fast_forward(advance)
-        opacities = root.evaluate(
-            """element => [
-              element.style.getPropertyValue("--sun-opacity"),
-              element.style.getPropertyValue("--moon-opacity"),
-            ]"""
+        opacity = body.evaluate(
+            'element => getComputedStyle(element, "::before").opacity'
         )
-        assert opacities == [sun_opacity, moon_opacity]
+        assert opacity == expected_opacity
 
 
 @pytest.mark.parametrize("width", [MOTIF_WINDOW_WIDTH, 1250, 1440, 1920])
-@pytest.mark.parametrize(
-    ("theme", "scheme"), [("matrix", "dark"), ("nature", "light"), ("nature", "dark")]
-)
+@pytest.mark.parametrize("theme", THEMES)
 def test_working_motifs_stay_in_the_side_margins_beneath_the_header(
     page: Page,
     live_web: str,
     theme: str,
-    scheme: Literal["light", "dark"],
     width: int,
 ) -> None:
-    page.emulate_media(color_scheme=scheme)
     page.set_viewport_size({"width": width, "height": 900})
     page.goto(f"{live_web}/?theme={theme}")
 
@@ -988,7 +966,7 @@ def test_working_motifs_follow_a_site_header_that_grows_after_refresh(
     assert grown_geometry["layer"] >= grown_geometry["header"]
 
 
-@pytest.mark.parametrize("theme", ["matrix", "nature"])
+@pytest.mark.parametrize("theme", THEMES)
 def test_working_motifs_hide_where_the_margins_cannot_hold_them(
     page: Page, live_web: str, theme: str
 ) -> None:
@@ -998,7 +976,7 @@ def test_working_motifs_hide_where_the_margins_cannot_hold_them(
     expect(page.locator(".working-motifs")).to_be_hidden()
 
 
-@pytest.mark.parametrize("theme", ["matrix", "nature"])
+@pytest.mark.parametrize("theme", THEMES)
 def test_working_motifs_keep_still_and_out_of_sight_under_reduced_motion(
     page: Page, live_web: str, theme: str
 ) -> None:
@@ -1017,41 +995,43 @@ def test_working_motifs_keep_still_and_out_of_sight_under_reduced_motion(
     assert shown_or_moving == 0
 
 
-def test_nature_drops_a_seed_on_a_light_page_and_lights_a_firefly_on_a_dark_one(
+def test_nature_and_dusk_keep_their_own_palette_and_motif(
     page: Page, live_web: str
 ) -> None:
-    page.emulate_media(color_scheme="light")
+    page.emulate_media(color_scheme="dark")
     page.set_viewport_size({"width": MOTIF_WINDOW_WIDTH, "height": 900})
     page.goto(live_web)
     working_agents = read_working_agents(page=page)
-    seeds = page.locator(".falling-seed").filter(visible=True)
-    fireflies = page.locator(".firefly").filter(visible=True)
+    root = page.locator("html")
+    seeds = page.locator(".working-motifs .falling-seed").filter(visible=True)
+    fireflies = page.locator(".working-motifs .firefly").filter(visible=True)
 
+    expect(root).to_have_css("background-color", "rgb(239, 230, 214)")
     expect(seeds).to_have_count(working_agents)
     expect(fireflies).to_have_count(0)
 
-    page.emulate_media(color_scheme="dark")
+    page.emulate_media(color_scheme="light")
+    page.get_by_role("link", name="Dusk").click()
 
+    expect(root).to_have_css("background-color", "rgb(26, 24, 48)")
     expect(seeds).to_have_count(0)
     expect(fireflies).to_have_count(working_agents)
 
 
 @pytest.mark.parametrize(
-    ("theme", "scheme", "motif"),
+    ("theme", "motif"),
     [
-        ("matrix", "dark", "empty-rain-column"),
-        ("nature", "light", "rising-seed"),
-        ("nature", "dark", "firefly"),
+        ("matrix", "empty-rain-column"),
+        ("nature", "rising-seed"),
+        ("dusk", "firefly"),
     ],
 )
 def test_an_empty_tab_holds_its_calm_field_beneath_its_hint(
     page: Page,
     empty_web: str,
     theme: str,
-    scheme: Literal["light", "dark"],
     motif: str,
 ) -> None:
-    page.emulate_media(color_scheme=scheme)
     page.goto(f"{empty_web}/?theme={theme}")
     panel = page.locator("#assignment-panel")
     hint = panel.locator(".empty")
@@ -1069,13 +1049,11 @@ def test_an_empty_tab_holds_its_calm_field_beneath_its_hint(
     assert field_top >= hint_bottom
 
 
-@pytest.mark.parametrize(
-    ("theme", "scheme"), [("matrix", "dark"), ("nature", "light"), ("nature", "dark")]
-)
+@pytest.mark.parametrize("theme", THEMES)
 def test_a_calm_field_keeps_still_under_reduced_motion(
-    page: Page, empty_web: str, theme: str, scheme: Literal["light", "dark"]
+    page: Page, empty_web: str, theme: str
 ) -> None:
-    page.emulate_media(reduced_motion="reduce", color_scheme=scheme)
+    page.emulate_media(reduced_motion="reduce")
     page.goto(f"{empty_web}/?theme={theme}")
 
     field = page.locator("#assignment-panel .calm-field")
@@ -1083,7 +1061,7 @@ def test_a_calm_field_keeps_still_under_reduced_motion(
     assert field.evaluate("field => field.getAnimations({ subtree: true }).length") == 0
 
 
-@pytest.mark.parametrize("theme", ["matrix", "nature"])
+@pytest.mark.parametrize("theme", THEMES)
 @pytest.mark.parametrize("width", [390, 1280])
 def test_a_card_row_keeps_its_items_within_the_row(
     page: Page,

@@ -20,17 +20,12 @@ function updateCelestialPositions() {
   const nightProgress = nightMinutes / nightDuration;
   const moonPosition =
     startPosition + (endPosition - startPosition) * nightProgress;
-  const isNight = minutes < sunrise || minutes >= sunset;
 
   document.documentElement.style.setProperty(
     "--sun-opacity",
     isDaylight ? "1" : "0",
   );
   document.documentElement.style.setProperty("--sun-x", `${sunPosition}%`);
-  document.documentElement.style.setProperty(
-    "--moon-opacity",
-    isNight ? "1" : "0",
-  );
   document.documentElement.style.setProperty("--moon-x", `${moonPosition}%`);
 }
 

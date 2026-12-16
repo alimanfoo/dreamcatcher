@@ -1,11 +1,13 @@
+import json
 from datetime import timedelta
 
 import pytest
-from clocks import PINNED
+from clocks import LABEL_APPLIED_AT, PINNED
 from records import (
     find_conversation_directory,
     read_conversation,
     write_assignment,
+    write_campaign,
     write_conversation,
 )
 
@@ -212,6 +214,54 @@ def test_a_work_record_that_is_not_an_object_is_reportable(tmp_path):
 
     with pytest.raises(ReportableError, match=r"work\.json"):
         read_agent_work(state=state)
+
+
+@pytest.mark.parametrize("kind", [AgentWorkKind.ASSIGNMENT, AgentWorkKind.CAMPAIGN])
+@pytest.mark.parametrize(
+    "application",
+    [
+        {},
+        {"label_applied_at": None},
+        {"label_applied_at": LABEL_APPLIED_AT.replace(tzinfo=None).isoformat()},
+    ],
+    ids=["missing", "null", "no-offset"],
+)
+def test_pull_request_work_cannot_be_read_with_an_invalid_application_time(
+    tmp_path, kind, application
+):
+    state = StateDirectory(root=tmp_path)
+    if kind is AgentWorkKind.ASSIGNMENT:
+        directory = write_assignment(state=state, identifier=IDENTIFIER, issue=12)
+    else:
+        directory = write_campaign(state=state, issue=12)
+    path = directory / "work.json"
+    record = json.loads(path.read_bytes())
+    del record["label_applied_at"]
+    record.update(application)
+    path.write_bytes(json.dumps(record).encode("utf-8"))
+
+    with pytest.raises(
+        ReportableError, match=rf"work\.json is not valid:\n  {kind}\.label_applied_at:"
+    ):
+        read_agent_work(state=state)
+
+
+@pytest.mark.parametrize("application_time", [LABEL_APPLIED_AT.isoformat(), None])
+def test_a_conversation_cannot_be_read_with_an_application_time(
+    tmp_path, application_time
+):
+    state = StateDirectory(root=tmp_path)
+    directory = write_conversation(state=state, issue=8)
+    path = directory / "work.json"
+    record = json.loads(path.read_bytes())
+    record["label_applied_at"] = application_time
+    path.write_bytes(json.dumps(record).encode("utf-8"))
+
+    with pytest.raises(
+        ReportableError,
+        match=r"work\.json is not valid:\n  conversation\.label_applied_at:",
+    ):
+        find_agent_work(state=state, identifier=directory.name)
 
 
 def test_an_identifier_that_reaches_outside_the_work_directory_names_no_work(

@@ -80,11 +80,25 @@ a daemon is running, and its process ID. A round that is still running
 will be interrupted, and the next daemon run will give it the same input
 again. If the daemon crashes or is killed outright, the next daemon run
 will end any round it left running and give that round's input again.
-The daemon writes its log to standard output, so to keep it running
-after you close the terminal, you can start it with `nohup` and send its
-output to a file. After you upgrade dreamcatcher, restart the daemon,
-because a running daemon keeps the code it started with. A dream plugin
-upgrade takes effect from the next round.
+
+On macOS and Linux, start the daemon with `nohup` in the background so
+it can survive a terminal hangup. Set `dreamcatcher_harness` to `claude`
+or `codex`, and set `dreamcatcher_log` to a separate log file for each
+checkout. Run the following from the main checkout.
+
+```sh
+nohup dreamcatcher run --harness "$dreamcatcher_harness" \
+  </dev/null >>"$dreamcatcher_log" 2>&1 &
+```
+
+This sends the daemon's log and errors to that file. If your agent's
+harness stops its background processes when the session ends, start the
+daemon from a separate terminal.
+
+The daemon keeps the code it started with. Before upgrading, check the
+[upgrade guide](https://alimanfoo.github.io/dreamcatcher/compatibility/)
+for state-format changes and stop the daemon. Restart it after
+upgrading. A dream plugin upgrade takes effect from the next round.
 
 ## Asking for work
 

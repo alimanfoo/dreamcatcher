@@ -202,7 +202,7 @@ def test_conversation_page_shows_settings_round_and_feed_but_no_revision(tmp_pat
     assert "I found the answer." in page
     assert 'hx-get="/work/GH8-20260819-184158-conversation/tail"' in page
     assert "<summary>resume by hand</summary>" in page
-    assert "cd .dreamcatcher/v9/worktrees/GH8-20260819-184158-conversation" in page
+    assert "cd .dreamcatcher/v10/worktrees/GH8-20260819-184158-conversation" in page
     assert "claude --resume recovered-session" in page
 
 
@@ -427,7 +427,7 @@ def test_conversation_page_with_an_unreadable_input_names_the_file(tmp_path):
     assert "I found the answer." not in response.text
 
 
-def test_conversation_page_shows_a_failed_round_waiting_to_run_again(tmp_path):
+def test_conversation_page_shows_an_errored_round_waiting_to_run_again(tmp_path):
     state = StateDirectory(root=tmp_path)
     fabricate_conversation(state=state, status=2, is_paused=False)
 
@@ -818,7 +818,7 @@ def test_home_lists_conversations_in_attention_order_before_requests(tmp_path):
     assert '<p class="latest-output"><span>agent</span> Still working.</p>' in page
 
 
-def test_home_collapses_a_closed_conversation_and_shows_it_ended_once(tmp_path):
+def test_home_collapses_an_ended_conversation_and_shows_it_ended_once(tmp_path):
     state = StateDirectory(root=tmp_path)
     fabricate_everything(state=state)
     fabricate_conversation(state=state)
@@ -840,7 +840,7 @@ def test_home_collapses_a_closed_conversation_and_shows_it_ended_once(tmp_path):
     assert 'class="card-detail"' not in card
 
 
-def test_a_closed_conversation_page_shows_ended_once_as_its_status(tmp_path):
+def test_an_ended_conversation_page_shows_ended_once_as_its_status(tmp_path):
     state = StateDirectory(root=tmp_path)
     fabricate_everything(state=state)
     fabricate_conversation(state=state)

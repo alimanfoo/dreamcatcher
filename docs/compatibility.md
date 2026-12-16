@@ -1,11 +1,30 @@
 # Compatibility and upgrades
 
-v10.1.0 uses state format 9, as v10.0.0 did. Saved work from v10.0.0
-continues after the upgrade. Every v9 release used state format 8.
-v7.0.0 and v8.0.0 used state format 7, v6.0.0 through v6.3.0 used state
-format 6, v5.0.0 through v5.6.2 used state format 5, and v4.0.0 used
-state format 4. Saved work does not carry across from one format to the
-next.
+v11.0.0 uses state format 10. v10.1.0 and v10.0.0 both use state
+format 9. Every v9 release used state format 8. v7.0.0 and v8.0.0 used
+state format 7, v6.0.0 through v6.3.0 used state format 6, v5.0.0
+through v5.6.2 used state format 5, and v4.0.0 used state format 4.
+Saved work does not carry across from one format to the next.
+
+## Upgrade from v10 to v11.0.0
+
+Before upgrading, finish ongoing assignments and campaigns or choose
+which pull requests to finish by hand, including those for campaign
+sub-issues. Decide whether you can start conversations afresh. Stop the
+daemon and every standalone view as
+[Restart views across state formats](#restart-views-across-state-formats)
+describes.
+
+The new daemon starts with empty local state in `.dreamcatcher/v10/` and
+leaves `.dreamcatcher/v9/` on disk. Before restarting, remove dispatch
+labels for work you do not want to start again. A conversation that
+starts afresh can answer earlier comments again. An open pull request
+holds its issue only when GitHub links it to close that issue. A
+sub-issue pull request into a campaign branch may lack that link.
+
+If a custom campaign skill reads `finished_turn` in its round input,
+update it to read `round`, which gives the sub-issue assignment's newest
+round number regardless of the outcome.
 
 ## Upgrade from v9 to v10.0.0
 

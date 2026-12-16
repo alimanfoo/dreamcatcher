@@ -1345,7 +1345,7 @@ def test_two_repositories_remember_different_theme_choices(tmp_path):
     second_app = _create_app(state=second_state)
     write_text(text="foo/bar-baz\n", path=first_state.repository)
     write_text(text="foo-bar/baz\n", path=second_state.repository)
-    first_choice = first_app.test_client(use_cookies=False).get("/?theme=nature")
+    first_choice = first_app.test_client(use_cookies=False).get("/?theme=dusk")
     second_choice = second_app.test_client(use_cookies=False).get("/?theme=matrix")
     browser_cookies = "; ".join(
         (
@@ -1361,7 +1361,15 @@ def test_two_repositories_remember_different_theme_choices(tmp_path):
         "/", headers={"Cookie": browser_cookies}
     )
 
-    assert 'data-web-theme="nature"' in first_remembered.text
+    dusk_page = first_remembered.text
+    assert 'data-web-theme="dusk"' in dusk_page
+    assert (
+        '<a class="theme-choice" href="?theme=dusk" aria-current="page">Dusk</a>'
+        in dusk_page
+    )
+    assert 'href="/static/nature.css"' in dusk_page
+    assert 'src="/static/nature.js"' in dusk_page
+    assert dusk_page.count('"/static/dreamcatcher-mark-ink.png"') == 2
     assert 'data-web-theme="matrix"' in second_remembered.text
 
 
@@ -1395,6 +1403,7 @@ def test_matrix_rains_one_column_for_each_working_agent(tmp_path):
     assert working is not None
     assert int(working[1]) > 0
     assert page.count('class="rain-column"') == int(working[1])
+    assert '<div class="working-motifs" aria-hidden="true" translate="no">' in page
 
 
 def test_working_motifs_beyond_the_places_share_them_out_of_phase(tmp_path):
@@ -1444,6 +1453,9 @@ def test_only_a_tab_with_nothing_active_holds_a_calm_field(
 
     assert page.count('<p class="empty">') == empty_tabs
     assert page.count('class="calm-field"') == empty_tabs
+    assert page.count('<div class="calm-field" aria-hidden="true" translate="no">') == (
+        empty_tabs
+    )
 
 
 def test_github_links_open_in_a_new_tab(tmp_path):

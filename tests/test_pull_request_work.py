@@ -34,8 +34,7 @@ from dreamcatcher.agent_rounds import (
 from dreamcatcher.agent_work import (
     AgentWorkEnding,
     AgentWorkEndReason,
-    AgentWorkRecord,
-    DispatchRequest,
+    PullRequestDispatchRequest,
     create_agent_work,
     read_agent_work_at_issue,
     record_harness_session_identifier,
@@ -118,7 +117,7 @@ def record_assignment(
     """Record the assignment at issue 12, as the scheduler does when it picks one."""
     return create_agent_work(
         state=state,
-        request=DispatchRequest(
+        request=PullRequestDispatchRequest(
             route=route, label_applied_at=LABEL_APPLIED_AT, base_branch=base_branch
         ),
         preferred_harness=preferred_harness,
@@ -137,7 +136,9 @@ def open_assignment(*, state, route, preferred_harness, issue, at):
     """Record an assignment and open its pull request, as its opening round does."""
     assignment = create_agent_work(
         state=state,
-        request=DispatchRequest(route=route, label_applied_at=LABEL_APPLIED_AT),
+        request=PullRequestDispatchRequest(
+            route=route, label_applied_at=LABEL_APPLIED_AT
+        ),
         preferred_harness=preferred_harness,
         issue=issue,
         title="The issue title",
@@ -170,12 +171,6 @@ def bare_state(tmp_path):
 def route(checkout):
     """The assignment route of the one label that the config maps."""
     return read_dreamcatcher_config(root=checkout).assignment[0]
-
-
-def read_assignment_record(*, state):
-    """Return the record that the assignment wrote about itself."""
-    record = state.work / ASSIGNMENT_ID / "work.json"
-    return AgentWorkRecord.model_validate_json(record.read_text(encoding="utf-8"))
 
 
 def test_an_assignment_cuts_a_worktree_of_its_own_under_the_state_directory(
@@ -238,9 +233,8 @@ def test_a_codex_assignment_records_its_recipes_config(state, route):
         at=PINNED,
     )
 
-    assert read_assignment_record(state=state).harness_config == {
-        "model_context_window": 1000000
-    }
+    [recorded] = read_assignments(state=state)
+    assert recorded.record.harness_config == {"model_context_window": 1000000}
 
 
 def test_an_assignment_records_its_settled_dispatch_recipe(state, route):
@@ -252,7 +246,8 @@ def test_an_assignment_records_its_settled_dispatch_recipe(state, route):
         at=PINNED,
     )
 
-    assert read_assignment_record(state=state) == assignment.record
+    [recorded] = read_assignments(state=state)
+    assert recorded.record == assignment.record
     assert assignment.record.issue == 12
     assert assignment.record.title == "The issue title"
     assert assignment.record.dispatch_label == "dream:smith"
@@ -291,7 +286,7 @@ def test_an_assignment_titles_its_pull_request_after_its_record(state, route, gh
     )
 
 
-def test_an_assignment_runs_on_the_harness_the_run_named(state, route):
+def test_an_assignment_runs_on_the_harness_the_daemon_run_named(state, route):
     assignment = open_assignment(
         state=state,
         route=route,

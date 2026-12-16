@@ -29,6 +29,38 @@ the change.
 
 ## Unreleased
 
+### Breaking
+
+- Saved work now uses state format 10 in `.dreamcatcher/v10/`.
+  Assignment and campaign records require the label application time,
+  and conversation records omit it. Finish ongoing work or plan to take
+  it over by hand before upgrading, and
+  [restart the daemon and views](compatibility.md#upgrade-from-v10-to-v1100).
+  ([#979](https://github.com/alimanfoo/dreamcatcher/pull/979),
+  [#982](https://github.com/alimanfoo/dreamcatcher/pull/982))
+
+### Added
+
+- The web theme picker offers Dusk, the dark counterpart to Nature.
+  ([#981](https://github.com/alimanfoo/dreamcatcher/pull/981))
+
+### Changed
+
+- The Nature web theme now always uses its light palette.
+  ([#981](https://github.com/alimanfoo/dreamcatcher/pull/981))
+- Campaign leads see each sub-issue assignment's newest round as `round`
+  in their input. A sub-issue that is retried and returns to fault hands
+  back even if the lead last saw it in fault.
+  ([#979](https://github.com/alimanfoo/dreamcatcher/pull/979))
+- `dreamcatcher about` explains how to launch the daemon on macOS and
+  Linux so it can outlive an agent session.
+  ([#986](https://github.com/alimanfoo/dreamcatcher/pull/986))
+
+### Fixed
+
+- Browser translation leaves the Matrix rain's glyphs and line breaks
+  intact. ([#980](https://github.com/alimanfoo/dreamcatcher/pull/980))
+
 ## [v10.1.0](https://github.com/alimanfoo/dreamcatcher/releases/tag/v10.1.0) — 2026-12-01
 
 ### Changed

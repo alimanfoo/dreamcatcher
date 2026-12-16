@@ -25,9 +25,9 @@
   {% set laps = (count + places|length - 1) // places|length -%}
   {{ place.side }}: calc(var(--side-margin-unit) * {{ place.at }}); animation-duration: {{ place.duration }}s; animation-delay: {{ (place.delay - (index // places|length) * place.duration / laps)|round(2) }}s
 {%- endmacro %}
-{#- One motif for each working agent. Nature gives each agent a seed and a firefly, and shows the seed on a light page and the firefly on a dark one. -#}
+{#- One motif for each working agent. The shared stylesheet shows the seed in Nature and the firefly in Dusk. -#}
 {% macro working_motifs(theme, count) -%}
-<div class="working-motifs" aria-hidden="true">
+<div class="working-motifs" aria-hidden="true" translate="no">
 {%- if theme == "matrix" %}
 {%- for index in range(count) %}
   {%- set shift = index * 7 % rain_glyphs|length %}
@@ -43,10 +43,10 @@
 {%- endif -%}
 </div>
 {%- endmacro %}
-{#- A calm field of the theme's motif, beneath an empty tab's hint. Each motif's spread sets its place, timing and length, so that no two move in step. Nature gives each place a rising seed and a firefly, and shows the seeds on a light page and the fireflies on a dark one. -#}
+{#- A calm field of the theme's motif, beneath an empty tab's hint. Each motif's spread sets its place, timing and length, so that no two move in step. The shared stylesheet shows rising seeds in Nature and fireflies in Dusk. -#}
 {% macro calm_field(theme) -%}
 {%- set density = 14 %}
-<div class="calm-field" aria-hidden="true">
+<div class="calm-field" aria-hidden="true" translate="no">
 {%- for index in range(density) %}
   {%- set at = ((index + 0.5) / density * 100)|round(2) %}
   {%- set spread = index * 7919 % 97 %}

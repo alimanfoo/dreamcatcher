@@ -386,8 +386,8 @@ request, which is its request card.
 
 A **working motif** is the small moving figure that the web home page
 shows in the side margin beside the page's text for each working agent:
-a falling column of glyphs in Matrix, and in Nature a falling dandelion
-seed on a light page or a firefly on a dark one.
+a falling column of glyphs in Matrix, a falling dandelion seed in
+Nature, and a firefly in Dusk.
 
 A **calm field** is the field of the same theme's motif beneath the hint
 on a tab with nothing active. The seeds in a calm field rise rather than
@@ -570,8 +570,8 @@ selects these changes:
 
 - **added** or **removed**: the sub-issue joined or left the parent;
 - **issue state**: the sub-issue was closed or reopened;
-- **handback**: the sub-issue's assignment, the newest round of it that
-  consumed its input, or whether the sub-issue is settled differs;
+- **handback**: the sub-issue's assignment, its newest round, or whether
+  the sub-issue is settled differs;
 - **pull request**: the pull request's state, draft flag or head
   differs;
 - **check completion**: some checks ran and none still runs, and the

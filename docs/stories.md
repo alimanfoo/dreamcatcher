@@ -491,6 +491,11 @@ closed or reopened, a pull request that changes its head, state or draft
 flag, checks that finish, a pull request that becomes mergeable, and an
 assignment that ends or falls into fault.
 
+If the user retries a sub-issue's assignment and it returns to fault,
+the lead hears that it handed back again. If the lead last saw it in
+fault, the handback is the only change when the rest of the picture
+matches.
+
 Every change but a sub-issue added or removed waits until the
 sub-issue's assignment has no round running or due, so the lead is not
 woken while an assignment is still working, starting work wakes nothing,
@@ -660,10 +665,12 @@ service and writes no file.
 
 From that the agent learns that a label or post from the user's account
 counts as the user's, so it can ask for work and give feedback for the
-user when the user allows it. It also learns which work it can leave
-alone: an assignment carries its pull request to ready for review and
-looks after it while it waits, and a campaign's lead carries the
-sub-issues through to merge and raises decisions for the user.
+user when the user allows it. It learns how to start the daemon on macOS
+and Linux so it can outlive the agent's session. It also learns which
+work it can leave alone: an assignment carries its pull request to ready
+for review and looks after it while it waits, and a campaign's lead
+carries the sub-issues through to merge and raises decisions for the
+user.
 
 The value to the user is that an agent which already helps them can
 learn _dreamcatcher_ in one read, and hand work to it without the user
@@ -809,16 +816,17 @@ run, the tabs give no such guidance, because no routes are known yet.
 Both show the daemon's last update, and keep showing it after the daemon
 stops, so the user can still see where things stood.
 
-The user can choose a theme for each repository's web pages. Their
-browser remembers one choice for each repository, once its daemon has
-run, so pages for different repositories can keep different themes.
+The user chooses Matrix, Nature or Dusk in the web page header. Nature
+uses a light palette, and Dusk uses a dark palette. Their browser
+remembers one choice for each repository, once its daemon has run, so
+pages for different repositories can keep different themes.
 
 The home page also shows that agents are at work without asking the user
 to read anything. Each theme has a small moving motif of its own: in
-Matrix a falling column of glyphs, and in Nature a falling dandelion
-seed on a light page and a firefly on a dark one. One motif moves in the
-page's side margins for each working agent, the same count that the
-agent capacity gives, and nothing moves there when no agent works.
+Matrix a falling column of glyphs, in Nature a falling dandelion seed,
+and in Dusk a firefly. One motif moves in the page's side margins for
+each working agent, the same count that the agent capacity gives, and
+nothing moves there when no agent works.
 
 A tab with nothing active holds a calm field of the same motif beneath
 its hint, where the seeds rise rather than fall, so the field cannot be

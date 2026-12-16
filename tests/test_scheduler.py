@@ -71,6 +71,7 @@ from dreamcatcher.git import (
     push_branch,
 )
 from dreamcatcher.github import CheckResult, PullRequestMergeState, PullRequestState
+from dreamcatcher.harness_adapters import AgentWorkKind
 from dreamcatcher.pull_request_work import (
     cancel_pull_request_work,
     compose_work_branch,
@@ -388,9 +389,11 @@ def test_a_closed_pull_request_leaves_its_label_consumed_until_it_is_reapplied(
 
     previous, current = read_assignments(state=scheduler.context.state)
     assert previous.ending is not None
+    assert previous.record.kind is AgentWorkKind.ASSIGNMENT
     assert previous.record.label_applied_at == LABEL_APPLIED_AT
     assert restarted.launched_agent_work_identifiers == [current.identifier]
     assert current.identifier != previous.identifier
+    assert current.record.kind is AgentWorkKind.ASSIGNMENT
     assert current.record.label_applied_at == reapplied_at
 
 
@@ -432,7 +435,7 @@ def test_a_tick_at_the_cap_holds_an_assignment_that_needs_a_round(
     ]
 
 
-def test_a_tick_at_the_cap_leaves_a_wound_up_assignment_waiting_on_nothing(
+def test_a_tick_at_the_cap_leaves_a_wrapped_up_assignment_waiting_on_nothing(
     ready_repo, harnesses
 ):
     harnesses["claude"].streams(
@@ -963,7 +966,7 @@ def test_a_dispatch_whose_round_will_not_start_keeps_the_assignment_for_next_tim
 
 
 @pytest.mark.parametrize("checkpoint", ["worktree", "commit", "push", "pull request"])
-def test_a_round_after_one_that_failed_part_way_finishes_its_preparation(
+def test_a_round_after_one_that_errored_part_way_finishes_its_preparation(
     ready_repo, gh_with_available_issue, checkpoint
 ):
     state = StateDirectory(root=ready_repo)
@@ -1625,7 +1628,7 @@ def test_a_branch_that_will_not_go_is_reported(assigned_checkout, gh):
     assert ASSIGNMENT_BRANCH in list_branches(root=assigned_checkout)
 
 
-def test_a_last_round_that_fails_leaves_its_assignment_open(
+def test_a_last_round_that_errored_leaves_its_assignment_open(
     assigned_checkout, gh, harnesses
 ):
     write_assignment_round(
@@ -1660,9 +1663,7 @@ def test_an_assignment_that_has_had_its_last_round_gets_no_other(assigned_checko
     assert not (scheduler.context.state.work / ASSIGNMENT_ID / "rounds" / "3").exists()
 
 
-def test_a_last_round_that_was_interrupted_is_carried_on_as_the_last_round(
-    assigned_checkout, gh
-):
+def test_an_interrupted_round_recovers_as_the_last_round(assigned_checkout, gh):
     write_assignment_round(
         directory=StateDirectory(root=assigned_checkout).work / ASSIGNMENT_ID, number=1
     )
@@ -1684,11 +1685,11 @@ def test_a_last_round_that_was_interrupted_is_carried_on_as_the_last_round(
     scheduler.tick(at=clock())
     finish_rounds(scheduler=scheduler)
 
-    # The carry-on finished what the last round started, so no second one runs.
+    # Recovery finished what the last round started, so no second one runs.
     assert not (scheduler.context.state.work / ASSIGNMENT_ID / "rounds" / "4").exists()
 
 
-def test_open_work_is_carried_on_before_a_new_issue_is_assigned(
+def test_open_work_recovers_before_a_new_issue_is_assigned(
     assigned_checkout, gh, gh_with_available_issue
 ):
     write_round(
@@ -1719,7 +1720,7 @@ def test_open_work_is_carried_on_before_a_new_issue_is_assigned(
     ]
 
 
-def test_a_failed_issue_listing_starts_no_new_work_but_carries_on_open_work(
+def test_a_failed_issue_listing_starts_no_new_work_but_recovers_open_work(
     ready_repo, gh_with_available_issue
 ):
     write_assignment(

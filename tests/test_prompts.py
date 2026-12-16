@@ -216,7 +216,7 @@ def test_an_open_assignment_after_a_round_that_did_not_finish_is_told_to_continu
     "previous_outcome",
     [None, AgentRoundOutcome.SUCCESSFUL, AgentRoundOutcome.STOPPED],
 )
-def test_an_assignment_after_a_round_that_took_its_turn_acts_on_its_posts(
+def test_an_assignment_after_a_round_that_consumed_its_input_acts_on_its_posts(
     tmp_path, previous_outcome
 ):
     prompt = compose_round_prompt(

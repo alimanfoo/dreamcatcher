@@ -81,7 +81,7 @@ def read_parent_campaign(*, state: StateDirectory) -> AgentWork:
 
 
 @pytest.mark.parametrize("is_second_round_delivered", [True, False])
-def test_the_delivered_input_is_the_newest_that_took_its_turn(
+def test_the_delivered_input_belongs_to_the_newest_round_that_consumed_it(
     tmp_path, is_second_round_delivered
 ):
     state = StateDirectory(root=tmp_path)
@@ -134,7 +134,7 @@ def compose_child_assignment(**fields) -> CampaignChildAssignment:
             "identifier": "GH21-20260923-010000-assignment",
             "pull_request": 52,
             "observed_pull_request": REVIEWED,
-            "finished_turn": 1,
+            "round": 1,
             "ending": None,
             "is_fault": False,
         }
@@ -156,7 +156,7 @@ def compose_child(**fields) -> CampaignChild:
     )
 
 
-SECOND_STAGE = compose_child(issue=22, title="Stage 2", assignment=None)
+SECOND_CHILD = compose_child(issue=22, title="Stage 2", assignment=None)
 ENDED = compose_child_assignment(
     observed_pull_request=None, ending=AgentWorkEndReason.COMPLETED
 )
@@ -176,13 +176,13 @@ CHANGES = CampaignChildChange
         ),
         (
             [compose_child(is_settled=False)],
-            [compose_child(assignment=compose_child_assignment(finished_turn=2))],
+            [compose_child(assignment=compose_child_assignment(round=2))],
             [CHANGES.HANDBACK],
         ),
         ([compose_child(is_settled=False)], [compose_child()], [CHANGES.HANDBACK]),
         (
             [compose_child()],
-            [compose_child(assignment=compose_child_assignment(finished_turn=2))],
+            [compose_child(assignment=compose_child_assignment(round=2))],
             [CHANGES.HANDBACK],
         ),
         (
@@ -194,9 +194,7 @@ CHANGES = CampaignChildChange
             [compose_child(assignment=ENDED)],
             [
                 compose_child(
-                    assignment=compose_child_assignment(
-                        identifier=REPLACEMENT, finished_turn=1
-                    )
+                    assignment=compose_child_assignment(identifier=REPLACEMENT, round=1)
                 )
             ],
             [CHANGES.HANDBACK, CHANGES.PULL_REQUEST, CHANGES.CHECK_COMPLETION],
@@ -356,7 +354,7 @@ CHANGES = CampaignChildChange
 )
 def test_a_change_to_a_child_notifies_the_lead(previous, current, changes):
     notifications = compare_campaign_children(
-        previous=[*previous, SECOND_STAGE], current=[*current, SECOND_STAGE]
+        previous=[*previous, SECOND_CHILD], current=[*current, SECOND_CHILD]
     )
 
     assert notifications == [CampaignChildNotification(issue=21, changes=changes)]
@@ -364,8 +362,8 @@ def test_a_change_to_a_child_notifies_the_lead(previous, current, changes):
 
 def test_a_removed_child_notifies_after_the_current_children():
     notifications = compare_campaign_children(
-        previous=[compose_child(), SECOND_STAGE],
-        current=[SECOND_STAGE, compose_child(issue=23)],
+        previous=[compose_child(), SECOND_CHILD],
+        current=[SECOND_CHILD, compose_child(issue=23)],
     )
 
     assert notifications == [
@@ -377,7 +375,7 @@ def test_a_removed_child_notifies_after_the_current_children():
 @pytest.mark.parametrize(
     ("previous", "current"),
     [
-        ([compose_child(), SECOND_STAGE], [SECOND_STAGE, compose_child()]),
+        ([compose_child(), SECOND_CHILD], [SECOND_CHILD, compose_child()]),
         (
             [compose_child(is_settled=False)],
             [
@@ -385,7 +383,7 @@ def test_a_removed_child_notifies_after_the_current_children():
                     is_settled=False,
                     state=IssueState.CLOSED,
                     assignment=compose_child_assignment(
-                        finished_turn=2,
+                        round=2,
                         observed_pull_request=compose_reviewed_pull_request(
                             head="b2", merge_state=PullRequestMergeState.CLEAN
                         ),
@@ -443,7 +441,9 @@ def test_a_child_with_nothing_new_for_the_lead_notifies_nothing(previous, curren
     assert compare_campaign_children(previous=previous, current=current) == []
 
 
-def test_a_round_input_names_the_fault_flag_as_the_lead_reads_it(tmp_path):
+def test_a_round_input_names_the_childs_round_and_fault_as_the_lead_reads_them(
+    tmp_path,
+):
     path = tmp_path / "input.json"
     round_input = compose_lead_input(posts=[FIRST]).model_copy(
         update={"children": [compose_child(assignment=FAULTED)]}
@@ -451,5 +451,7 @@ def test_a_round_input_names_the_fault_flag_as_the_lead_reads_it(tmp_path):
 
     write_json(document=round_input, path=path)
 
-    assert '"is_fault": true' in path.read_text(encoding="utf-8")
+    written = path.read_text(encoding="utf-8")
+    assert '"round": 1' in written
+    assert '"is_fault": true' in written
     assert read_json(model=CampaignRoundInput, path=path) == round_input

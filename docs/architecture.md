@@ -310,8 +310,8 @@ sub-issue is settled when no assignment round of it is running and the
 first pass made none due, where a request that may start an assignment
 counts as a round due. Its assignment's entry names the assignment, its
 pull request, what the first pass read of that pull request, the newest
-round that consumed its input, its ending and whether it is in fault. An
-assignment that has ended or is in fault keeps its pull request's
+round's number if it has a round, its ending and whether it is in fault.
+An assignment that has ended or is in fault keeps its pull request's
 number, but the first pass read nothing of it. No sub-issue's pull
 request is read a second time. The observation fails when the sub-issue
 read fails, when a sub-issue is in another repository, whose work this
@@ -710,10 +710,11 @@ each horizontal place and movement to the side margin between the
 window's edge and the content's text, including the theme's side
 padding. It keeps the motif's fixed size and preserves the mockup's
 places at 1440px. The home page's refresh redraws the motifs with the
-page, so the count stays true without a script of their own. Nature
-draws both a seed and a firefly for each motif, and its stylesheet shows
-the seeds on a light page and the fireflies on a dark one, so the motif
-always suits the sky behind it.
+page, so the count stays true without a script of their own. The web
+application registers Matrix, Nature and Dusk with their assets. Nature
+and Dusk share a stylesheet and a script for the sky. The macros draw
+both a seed and a firefly for each motif in those two themes, and the
+shared stylesheet shows the seeds in Nature and the fireflies in Dusk.
 
 `home.js` observes the site header's rendered height and writes it to
 the shared stylesheet variable, so the fixed working-motif layer begins
@@ -784,22 +785,21 @@ of their identities.
 
 `state.py` owns the top-level paths within `.dreamcatcher/` and the
 mechanics required to bootstrap that directory. The modules that own
-agent work and rounds name the files within their own directories. A
-state-format constant selects the versioned root, currently
-`.dreamcatcher/v9/`, so one format never reads another format's files.
-The shared `.dreamcatcher/daemon.lock` stays outside that root, so
-daemons using different formats from v5 on use the same lock. The daemon
-acquires an operating-system lock on that empty file before it starts
-work. After every wait, the daemon verifies that the path still names
-the file that it acquired and stops before another tick when it does
-not. A reader asks whether the lock is held. The kernel releases the
-lock when the daemon's process ends, so neither a reused PID nor a clock
-change can make a dead daemon look live. A v4 daemon takes no such lock.
-It writes its PID to `.dreamcatcher/daemon.pid` and treats that file as
-a mutex, so it does not see this lock. The module should remain
-deliberately small. It must not contain collections of issues or
-assignments selected for work, scheduling decisions, or status
-projections.
+agent work and rounds name the files within their own directories. The
+state-format constant selects `.dreamcatcher/vN/` for format `N`, so one
+format never reads another format's files. The shared
+`.dreamcatcher/daemon.lock` stays outside that root, so daemons using
+different formats from v5 on use the same lock. The daemon acquires an
+operating-system lock on that empty file before it starts work. After
+every wait, the daemon verifies that the path still names the file that
+it acquired and stops before another tick when it does not. A reader
+asks whether the lock is held. The kernel releases the lock when the
+daemon's process ends, so neither a reused PID nor a clock change can
+make a dead daemon look live. A v4 daemon takes no such lock. It writes
+its PID to `.dreamcatcher/daemon.pid` and treats that file as a mutex,
+so it does not see this lock. The module should remain deliberately
+small. It must not contain collections of issues or assignments selected
+for work, scheduling decisions, or status projections.
 
 The on-disk layout follows ownership:
 
@@ -862,21 +862,22 @@ The architecture persists facts needed to recover identity, ownership,
 and acknowledged work.
 
 Creation writes the work record, `work.json`, once, and nothing writes
-it again. The same record serves every kind of agent work. It persists:
+it again. The record's kind selects its shape when it is read. Every
+work record persists:
 
 - the issue identifier, while the agent work identifier names the
   directory that holds the record and the worktree;
 - the issue title captured at creation;
 - the dispatch label and the kind of agent work;
-- the GitHub application time of the label that started an assignment or
-  campaign;
 - the selected harness, model, effort and harness config;
-- the base branch for pull request work, when explicitly selected;
 - the work's instructions, which are the recipe's prompt with the issue
   filled in.
 
-The branch of pull request work is named from its identifier, and its
-pull request number is in `pull-request.json`.
+An assignment or campaign record also requires the GitHub application
+time of the label that started it and records the base branch when one
+was explicitly selected. A conversation record has no label application
+time. The branch of pull request work is named from its identifier, and
+its pull request number is in `pull-request.json`.
 
 Every fact that changes later has a file of its own beside the record.
 Each write replaces that file whole and merges nothing into it, so the

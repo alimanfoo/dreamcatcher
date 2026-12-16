@@ -467,7 +467,7 @@ def test_the_state_directory_sits_in_the_checkout(configured_repo):
     assert daemon.state == StateDirectory(root=configured_repo)
 
 
-def test_a_run_refuses_when_a_harness_it_could_dispatch_to_is_not_installed(
+def test_a_daemon_run_refuses_when_a_harness_it_could_dispatch_to_is_not_installed(
     configured_repo, isolated_installer
 ):
     isolated_installer(programs=["claude"])
@@ -477,7 +477,7 @@ def test_a_run_refuses_when_a_harness_it_could_dispatch_to_is_not_installed(
         daemon.run()
 
 
-def test_a_run_refuses_when_the_harness_it_was_named_is_not_installed(
+def test_a_daemon_run_refuses_when_the_harness_it_was_named_is_not_installed(
     repo, isolated_installer
 ):
     (repo / DREAMCATCHER_CONFIG_NAME).write_text(SMITH_CLAUDE, encoding="utf-8")
@@ -726,7 +726,7 @@ def test_a_tick_whose_round_could_not_prepare_records_it_and_ticks_again(
     assert "git worktree add" in row.started_round.launch_failure
 
 
-def test_a_run_that_cannot_be_told_which_repository_this_is_refuses(
+def test_a_daemon_run_that_cannot_be_told_which_repository_this_is_refuses(
     cloned_repo, gh, harnesses
 ):
     configure(root=cloned_repo)
@@ -737,8 +737,8 @@ def test_a_run_that_cannot_be_told_which_repository_this_is_refuses(
     with pytest.raises(ReportableError, match="cannot tell which repository"):
         daemon.run()
 
-    # The run names itself before it asks gh anything, so a reader that finds
-    # the lock held reads this run's pid.
+    # The daemon run names itself before it asks gh anything, so a reader that finds
+    # the lock held reads this daemon run's pid.
     assert (
         read_json(model=DaemonRunRecord, path=daemon.state.daemon_run_record).pid
         == os.getpid()
@@ -865,7 +865,7 @@ def test_a_daemon_that_loses_its_lock_runs_no_other_tick_and_stops_rounds(
     assert wait_for_exit(pid=agent_round.harness_process.pid)
 
 
-def test_a_run_that_cannot_read_an_assignment_refuses_to_start(ready_repo):
+def test_a_daemon_run_that_cannot_read_an_assignment_refuses_to_start(ready_repo):
     state = StateDirectory(root=ready_repo)
     directory = write_assignment(state=state, identifier=ASSIGNMENT_ID, issue=13)
     (directory / "work.json").write_text("{}", encoding="utf-8")
@@ -875,7 +875,7 @@ def test_a_run_that_cannot_read_an_assignment_refuses_to_start(ready_repo):
         daemon.run()
 
 
-def test_a_tick_that_cannot_read_a_record_ends_the_run_and_its_rounds(
+def test_a_tick_that_cannot_read_a_record_ends_the_daemon_run_and_its_rounds(
     ready_repo, harnesses
 ):
     harnesses["claude"].streams(
@@ -927,7 +927,7 @@ def test_a_tick_that_cannot_read_a_record_ends_the_run_and_its_rounds(
     assert row.started_round == StartedRound(number=2)
 
 
-def test_a_tick_that_cannot_write_a_work_record_ends_the_run_and_its_rounds(
+def test_a_tick_that_cannot_write_a_work_record_ends_the_daemon_run_and_its_rounds(
     ready_repo, gh_with_available_issue, harnesses
 ):
     harnesses["claude"].streams(
@@ -974,7 +974,7 @@ def test_a_tick_that_fails_after_starting_a_round_ends_that_round(
 
 
 @pytest.mark.parametrize("record", ["{}", "null"])
-def test_an_invalid_scheduler_record_ends_the_run(
+def test_an_invalid_scheduler_record_ends_the_daemon_run(
     configured_repo, harnesses, gh, record
 ):
     daemon, _, _ = create_idle_daemon(root=configured_repo)
@@ -985,7 +985,7 @@ def test_an_invalid_scheduler_record_ends_the_run(
         daemon.run()
 
 
-def test_a_run_that_cannot_be_told_which_account_gh_is_signed_in_as_refuses(
+def test_a_daemon_run_that_cannot_be_told_which_account_gh_is_signed_in_as_refuses(
     cloned_repo, gh, harnesses
 ):
     configure(root=cloned_repo)

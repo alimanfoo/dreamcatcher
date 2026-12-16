@@ -46,7 +46,7 @@ def test_a_stand_in_harness_writes_each_line_to_the_stream_it_names(fake):
     assert run_command(program="harness", arguments=[]) == "first\nsecond\n"
 
 
-def test_a_stand_in_harness_can_end_as_a_failed_round_does(fake, recording):
+def test_a_stand_in_harness_can_end_as_an_errored_round_does(fake, recording):
     fake(program="harness").streams(lines=recording, status=2)
 
     with pytest.raises(CommandError, match="failed with status 2"):

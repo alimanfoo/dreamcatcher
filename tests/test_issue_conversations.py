@@ -15,8 +15,8 @@ from dreamcatcher.agent_rounds import (
 )
 from dreamcatcher.agent_work import (
     AgentWork,
-    AgentWorkRecord,
-    DispatchRequest,
+    ConversationDispatchRequest,
+    ConversationWorkRecord,
     _record_agent_work,
     create_agent_work,
     read_agent_work,
@@ -79,11 +79,10 @@ def write_conversation(*, state: StateDirectory, number: int = 8) -> AgentWork:
     return _record_agent_work(
         state=state,
         identifier=f"GH{number}-20260923-010000-conversation",
-        record=AgentWorkRecord(
+        record=ConversationWorkRecord(
             issue=number,
             title="Why does this happen?",
             dispatch_label="dream:conversation",
-            label_applied_at=None,
             kind=AgentWorkKind.CONVERSATION,
             harness=AgentHarness.CLAUDE,
             model="opus[1m]",
@@ -113,9 +112,7 @@ def test_a_conversation_is_recorded_without_a_worktree(tmp_path):
 
     created = create_agent_work(
         state=state,
-        request=DispatchRequest(
-            route=compose_conversation_route(), label_applied_at=None
-        ),
+        request=ConversationDispatchRequest(route=compose_conversation_route()),
         preferred_harness=AgentHarness.CLAUDE,
         issue=8,
         title="Why does this happen?",
@@ -132,7 +129,7 @@ def test_a_conversation_is_recorded_without_a_worktree(tmp_path):
     assert read_agent_work(state=state) == [created]
 
 
-def test_a_new_conversation_records_the_preferred_harness_recipe(cloned_repo):
+def test_a_new_conversation_records_the_preferred_harness_dispatch_recipe(cloned_repo):
     state = StateDirectory(root=cloned_repo)
     route = ConversationRoute(
         label="dream:conversation",
@@ -146,7 +143,7 @@ def test_a_new_conversation_records_the_preferred_harness_recipe(cloned_repo):
 
     created = create_agent_work(
         state=state,
-        request=DispatchRequest(route=route, label_applied_at=None),
+        request=ConversationDispatchRequest(route=route),
         preferred_harness=AgentHarness.CODEX,
         issue=8,
         title="Why does this happen?",
@@ -177,9 +174,7 @@ def test_round_input_freezes_the_issue_comments_and_revision(
     state = StateDirectory(root=cloned_repo)
     conversation = create_agent_work(
         state=state,
-        request=DispatchRequest(
-            route=compose_conversation_route(), label_applied_at=None
-        ),
+        request=ConversationDispatchRequest(route=compose_conversation_route()),
         preferred_harness=AgentHarness.CLAUDE,
         issue=8,
         title="Why does this happen?",
