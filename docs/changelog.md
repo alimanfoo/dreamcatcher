@@ -29,6 +29,8 @@ the change.
 
 ## Unreleased
 
+## [v11.0.0](https://github.com/alimanfoo/dreamcatcher/releases/tag/v11.0.0) — 2026-12-16
+
 ### Breaking
 
 - Saved work now uses state format 10 in `.dreamcatcher/v10/`.

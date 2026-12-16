@@ -7,7 +7,7 @@ Claude's recordings sit under `tests/fixtures/claude/`.
 
 - `round.jsonl` is a round that listed a directory, read a file that was not
   there, and sent a subagent to count the files.
-- `failed-round.jsonl` is a round asked for a model that does not exist.
+- `errored-round.jsonl` is a round asked for a model that does not exist.
 - `background-command.jsonl` is a round that ran one command in the background.
   Its notification carries no token usage, which is what keeps it out of the
   feed as a subagent's report.
@@ -28,10 +28,10 @@ Codex's recordings sit under `tests/fixtures/codex/`.
 - `resumed-round.jsonl` is the round after it, resumed with `--last`. It deleted
   the file the first round wrote. Both rounds carry the same thread id, so the
   resume found the harness session by the directory it ran in.
-- `failed-round.jsonl` is a round asked for a model that does not exist.
+- `errored-round.jsonl` is a round asked for a model that does not exist.
 - `rate-limited.jsonl` came the way Claude's did. The CLI ran against a local
   endpoint answering every request with a 429. Codex spends no retries on it:
-  the round fails on the first answer and exits non-zero.
+  the round errors on the first answer and exits non-zero.
 
 The golden beside each recording is the review surface: read it as the reader of
 a feed would, and judge the feed by it.

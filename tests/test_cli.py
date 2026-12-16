@@ -34,7 +34,7 @@ from dreamcatcher.documents import write_json
 from dreamcatcher.errors import ReportableError
 from dreamcatcher.feed import FeedLine
 from dreamcatcher.harness_adapters import AgentWorkKind
-from dreamcatcher.scheduler.faults import derive_agent_work_fault
+from dreamcatcher.scheduler.faults import is_agent_work_in_fault
 from dreamcatcher.scheduler.models import GlobalCooldown, SchedulerRecord
 from dreamcatcher.state import StateDirectory
 
@@ -87,7 +87,7 @@ def live_checkout(tmp_path):
 
 @pytest.fixture
 def served_states(monkeypatch):
-    """Return the state directories whose web interface a run served."""
+    """Return the state directories whose web interface a daemon run served."""
     states = []
 
     @contextmanager
@@ -101,7 +101,7 @@ def served_states(monkeypatch):
 
 @pytest.fixture
 def started_daemons(monkeypatch, served_states):
-    """Return the daemons a run started, with the tick loop held back."""
+    """Return the daemons that a daemon run started, with the tick loop held back."""
     daemons = []
 
     def run(daemon, /, *, companion=None):
@@ -226,7 +226,7 @@ def test_retry_clears_the_assignments_fault(monkeypatch, faulted_checkout, capsy
         state=faulted_checkout, issue=13, kind=AgentWorkKind.ASSIGNMENT
     )
     assert assignment.retry_requested_at == requested
-    assert not derive_agent_work_fault(
+    assert not is_agent_work_in_fault(
         rounds=assignment.rounds,
         retry_requested_at=assignment.retry_requested_at,
         most_recent_cooldown_ended=PINNED - timedelta(minutes=1),
@@ -250,7 +250,7 @@ def test_retry_clears_the_fault_of_a_conversation_or_campaign(
 
     work = read_agent_work_at_issue(state=state, issue=13)[-1]
     assert work.retry_requested_at == requested
-    assert not derive_agent_work_fault(
+    assert not is_agent_work_in_fault(
         rounds=work.rounds,
         retry_requested_at=work.retry_requested_at,
         most_recent_cooldown_ended=None,

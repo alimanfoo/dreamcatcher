@@ -749,17 +749,18 @@ next round starts.
 `DispatchRecipe` supplies the model, effort, and initial prompt used to
 start agent work through one harness. A `ClaudeRecipe` and a
 `CodexRecipe` each add the harness config that their adapter takes,
-which is none for Claude. A `DispatchRoute` maps one dispatch label to
-one recipe per harness that the route configures.
+which is none for Claude. Each dispatch route maps one dispatch label to
+one recipe per harness that the route configures, and `DispatchRoute`
+names any of the three kinds.
 
-An `AssignmentRoute` specializes a dispatch route for assignments, and
-its prompt normally invokes an assignment skill. A `CampaignRoute`
-specializes a dispatch route for campaigns, and its prompt normally
-invokes a campaign skill. A `ConversationRoute` specializes a dispatch
-route for issue conversations, and its prompt normally invokes a
-conversation skill. Every kind uses the same harness-selection rule: the
-preferred harness wins when the route has a recipe for it, while the
-sole recipe wins when only one exists.
+An `AssignmentRoute` is the dispatch route for assignments, and its
+prompt normally invokes an assignment skill. A `CampaignRoute` is the
+dispatch route for campaigns, and its prompt normally invokes a campaign
+skill. A `ConversationRoute` is the dispatch route for issue
+conversations, and its prompt normally invokes a conversation skill.
+Every kind uses the same harness-selection rule: the preferred harness
+wins when the route has a recipe for it, while the sole recipe wins when
+only one exists.
 
 The repository configuration carries choices that everyone working in
 the repository shares. The daemon interval and agent capacity belong to
@@ -870,14 +871,16 @@ work record persists:
 - the issue title captured at creation;
 - the dispatch label and the kind of agent work;
 - the selected harness, model, effort and harness config;
+- the base branch, which is empty for the default branch;
 - the work's instructions, which are the recipe's prompt with the issue
   filled in.
 
-An assignment or campaign record also requires the GitHub application
-time of the label that started it and records the base branch when one
-was explicitly selected. A conversation record has no label application
-time. The branch of pull request work is named from its identifier, and
-its pull request number is in `pull-request.json`.
+Only pull request work names a base branch other than the default, as a
+campaign's sub-issue does; a conversation always works on the default
+branch. An assignment or campaign record also requires the GitHub
+application time of the label that started it, and a conversation record
+has none. The branch of pull request work is named from its identifier,
+and its pull request number is in `pull-request.json`.
 
 Every fact that changes later has a file of its own beside the record.
 Each write replaces that file whole and merges nothing into it, so the

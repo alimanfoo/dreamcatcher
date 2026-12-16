@@ -28,13 +28,13 @@ def is_last_round_unfinished(
     ).is_unfinished
 
 
-def derive_agent_work_fault(
+def is_agent_work_in_fault(
     *,
     rounds: Sequence[AgentRoundRecord],
     retry_requested_at: datetime | None,
     most_recent_cooldown_ended: datetime | None,
 ) -> bool:
-    """Derive whether agent work has two current consecutive errors."""
+    """Return whether agent work has two current consecutive errors."""
     if len(rounds) < 2:
         return False
     boundaries = [

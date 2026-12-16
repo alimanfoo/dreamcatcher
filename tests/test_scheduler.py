@@ -80,7 +80,7 @@ from dreamcatcher.pull_request_work import (
 from dreamcatcher.relay import PullRequestPostCursor, read_pull_request_post_cursor
 from dreamcatcher.scheduler import Scheduler, SchedulingContext
 from dreamcatcher.scheduler.faults import (
-    derive_agent_work_fault,
+    is_agent_work_in_fault,
     is_last_round_unfinished,
 )
 from dreamcatcher.scheduler.models import (
@@ -1949,6 +1949,6 @@ def test_every_kind_of_errored_round_counts_towards_a_fault(ending):
         for number in (1, 2)
     ]
 
-    assert derive_agent_work_fault(
+    assert is_agent_work_in_fault(
         rounds=rounds, retry_requested_at=None, most_recent_cooldown_ended=None
     )
