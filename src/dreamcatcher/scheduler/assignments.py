@@ -2,9 +2,15 @@
 
 from collections.abc import Sequence
 from dataclasses import replace
+from datetime import datetime
 from functools import cache, partial
 
-from dreamcatcher.agent_work import AgentWork, AgentWorkEndReason, DispatchRequest
+from dreamcatcher.agent_work import (
+    AgentWork,
+    AgentWorkEndReason,
+    DispatchRequest,
+    PullRequestWorkRecord,
+)
 from dreamcatcher.github import (
     Issue,
     PullRequestState,
@@ -112,10 +118,7 @@ def create_assignment_request_inspector(
     )
     campaigns = {
         record.issue: work
-        for record, work in sorted(
-            campaign_work,
-            key=lambda campaign: (campaign[0].label_applied_at, campaign[1].identifier),
-        )
+        for record, work in sorted(campaign_work, key=_compose_campaign_sort_key)
     }
     find_campaign_base = cache(
         partial(
@@ -158,6 +161,14 @@ def create_assignment_request_inspector(
         )
 
     return inspect_assignment_request
+
+
+def _compose_campaign_sort_key(
+    campaign: tuple[PullRequestWorkRecord, AgentWork], /
+) -> tuple[datetime, str]:
+    """Return the label application time and identifier as a key for sorted."""
+    record, work = campaign
+    return record.label_applied_at, work.identifier
 
 
 def _find_campaign_base(

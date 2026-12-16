@@ -82,16 +82,18 @@ again. If the daemon crashes or is killed outright, the next daemon run
 will end any round it left running and give that round's input again.
 
 On macOS and Linux, start the daemon with `nohup` in the background so
-it can survive a terminal hangup. Run the following from the main
-checkout.
+it can survive a terminal hangup. Set `dreamcatcher_harness` to `claude`
+or `codex`, and set `dreamcatcher_log` to a separate log file for each
+checkout. Run the following from the main checkout.
 
 ```sh
-nohup dreamcatcher run --harness codex </dev/null >>"$HOME/dreamcatcher.log" 2>&1 &
+nohup dreamcatcher run --harness "$dreamcatcher_harness" \
+  </dev/null >>"$dreamcatcher_log" 2>&1 &
 ```
 
-This sends the daemon's log and errors to `dreamcatcher.log` in your
-home directory. If your agent's harness stops its background processes
-when the session ends, start the daemon from a separate terminal.
+This sends the daemon's log and errors to that file. If your agent's
+harness stops its background processes when the session ends, start the
+daemon from a separate terminal.
 
 The daemon keeps the code it started with. Before upgrading, check the
 [upgrade guide](https://alimanfoo.github.io/dreamcatcher/compatibility/)

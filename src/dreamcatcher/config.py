@@ -3,7 +3,7 @@
 from collections.abc import Set
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated, ClassVar, Self
+from typing import Annotated, ClassVar, Literal, Self
 
 from pydantic import AfterValidator, Field, model_validator
 
@@ -68,7 +68,6 @@ class _DispatchRoute(DreamcatcherDocument):
     The label is the route's identity, so no two routes carry the same one.
     """
 
-    kind: ClassVar[AgentWorkKind]
     label: str
     claude: ClaudeRecipe | None = None
     codex: CodexRecipe | None = None
@@ -110,19 +109,19 @@ class _DispatchRoute(DreamcatcherDocument):
 class AssignmentRoute(_DispatchRoute):
     """Map an assignment label to its available dispatch recipes."""
 
-    kind: ClassVar[AgentWorkKind] = AgentWorkKind.ASSIGNMENT
+    kind: ClassVar[Literal[AgentWorkKind.ASSIGNMENT]] = AgentWorkKind.ASSIGNMENT
 
 
 class CampaignRoute(_DispatchRoute):
     """Map a campaign label to its available dispatch recipes."""
 
-    kind: ClassVar[AgentWorkKind] = AgentWorkKind.CAMPAIGN
+    kind: ClassVar[Literal[AgentWorkKind.CAMPAIGN]] = AgentWorkKind.CAMPAIGN
 
 
 class ConversationRoute(_DispatchRoute):
     """Map a conversation label to its available dispatch recipes."""
 
-    kind: ClassVar[AgentWorkKind] = AgentWorkKind.CONVERSATION
+    kind: ClassVar[Literal[AgentWorkKind.CONVERSATION]] = AgentWorkKind.CONVERSATION
 
 
 type DispatchRoute = AssignmentRoute | CampaignRoute | ConversationRoute

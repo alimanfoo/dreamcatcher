@@ -300,24 +300,38 @@ def create_agent_work(
     route = request.route
     harness = route.choose_harness(preferred_harness=preferred_harness)
     recipe = route.recipes[harness]
-    record_fields = {
-        "issue": issue,
-        "title": title,
-        "dispatch_label": route.label,
-        "kind": route.kind,
-        "harness": harness,
-        "model": recipe.model,
-        "effort": recipe.effort,
-        "harness_config": recipe.config,
-        "instructions": compose_issue_instructions(template=recipe.prompt, issue=issue),
-    }
+    instructions = compose_issue_instructions(template=recipe.prompt, issue=issue)
+    record: AgentWorkRecord
     if isinstance(request, PullRequestDispatchRequest):
-        record_fields["label_applied_at"] = request.label_applied_at.astimezone(UTC)
-        record_fields["base_branch"] = request.base_branch
+        record = PullRequestWorkRecord(
+            issue=issue,
+            title=title,
+            dispatch_label=route.label,
+            kind=request.route.kind,
+            harness=harness,
+            model=recipe.model,
+            effort=recipe.effort,
+            harness_config=recipe.config,
+            instructions=instructions,
+            base_branch=request.base_branch,
+            label_applied_at=request.label_applied_at.astimezone(UTC),
+        )
+    else:
+        record = ConversationWorkRecord(
+            issue=issue,
+            title=title,
+            dispatch_label=route.label,
+            kind=request.route.kind,
+            harness=harness,
+            model=recipe.model,
+            effort=recipe.effort,
+            harness_config=recipe.config,
+            instructions=instructions,
+        )
     return _record_agent_work(
         state=state,
-        identifier=_compose_agent_work_identifier(issue=issue, kind=route.kind, at=at),
-        record=_AgentWorkRecordDocument.model_validate(record_fields).root,
+        identifier=_compose_agent_work_identifier(issue=issue, kind=record.kind, at=at),
+        record=record,
     )
 
 

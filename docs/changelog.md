@@ -35,7 +35,7 @@ the change.
   Assignment and campaign records require the label application time,
   and conversation records omit it. Finish ongoing work or plan to take
   it over by hand before upgrading, and
-  [restart the daemon and views](compatibility.md#upgrade-from-state-format-9-to-10).
+  [restart the daemon and views](compatibility.md#upgrade-from-v10-to-v1100).
   ([#979](https://github.com/alimanfoo/dreamcatcher/pull/979),
   [#982](https://github.com/alimanfoo/dreamcatcher/pull/982))
 
