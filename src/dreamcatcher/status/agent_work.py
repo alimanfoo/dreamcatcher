@@ -24,7 +24,7 @@ from dreamcatcher.issue_conversations import is_no_reply
 from dreamcatcher.pull_request_work import read_work_pull_request_number
 from dreamcatcher.relay import read_relayed_pull_request_state
 from dreamcatcher.scheduler.faults import (
-    derive_agent_work_fault,
+    is_agent_work_in_fault,
     is_last_round_unfinished,
 )
 from dreamcatcher.scheduler.models import (
@@ -366,7 +366,7 @@ class AgentWorkStatusReader:
     def _derive_fault(
         self, *, work: AgentWork, row: RequestRow | None
     ) -> AgentWorkStatus | None:
-        if not derive_agent_work_fault(
+        if not is_agent_work_in_fault(
             rounds=work.rounds,
             retry_requested_at=work.retry_requested_at,
             most_recent_cooldown_ended=(

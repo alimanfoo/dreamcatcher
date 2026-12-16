@@ -518,7 +518,7 @@ def gh_with_recorded_posts(fake):
 
 @pytest.fixture
 def harnesses(fake):
-    """Both harness CLIs on the PATH, so a run gets past its startup check."""
+    """Both harness CLIs on the PATH, so a daemon run gets past its startup check."""
     return {program: fake(program=program) for program in ("claude", "codex")}
 
 

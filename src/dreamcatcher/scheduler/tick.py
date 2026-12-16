@@ -53,7 +53,7 @@ from dreamcatcher.scheduler.conversations import (
     inspect_open_conversation,
 )
 from dreamcatcher.scheduler.faults import (
-    derive_agent_work_fault,
+    is_agent_work_in_fault,
     read_scheduler_record,
     start_cooldown_if_required,
 )
@@ -290,7 +290,7 @@ class Scheduler:
         A running round prevents another round from starting, but its channel
         is still read so that the request row stays current.
         """
-        is_in_fault = derive_agent_work_fault(
+        is_in_fault = is_agent_work_in_fault(
             rounds=work.rounds,
             retry_requested_at=work.retry_requested_at,
             most_recent_cooldown_ended=most_recent_cooldown_ended,

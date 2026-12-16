@@ -257,6 +257,11 @@ marks it ready for review when it judges every sub-issue done. See
 [Upgrade from v9 to v10.0.0](#upgrade-from-v9-to-v1000) for what to
 update before starting a campaign.
 
+The contract says what a skill must and must not tell the agent. The
+fields of a round input are not part of it: a skill may read them, and
+the upgrade section for a release names any field that a custom skill
+may need to read differently.
+
 The contract number is an integer independent of the release and
 state-format versions. A change that requires an existing conforming
 skill or prompt to change increments it; clarifications and editorial

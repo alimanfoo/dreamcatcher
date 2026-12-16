@@ -128,7 +128,7 @@ def compose_reviewed_pull_request(**fields) -> ObservedPullRequest:
 
 
 def compose_child_assignment(**fields) -> CampaignChildAssignment:
-    """Return the child's assignment, whose first round consumed its input."""
+    """Return the child's assignment, whose newest round is its first."""
     return CampaignChildAssignment.model_validate(
         {
             "identifier": "GH21-20260923-010000-assignment",
