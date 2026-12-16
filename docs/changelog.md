@@ -31,10 +31,13 @@ the change.
 
 ### Breaking
 
-- Saved work now uses state format 10 in `.dreamcatcher/v10/`. Finish
-  ongoing work or plan to take it over by hand before upgrading, and
+- Saved work now uses state format 10 in `.dreamcatcher/v10/`.
+  Assignment and campaign records require the label application time,
+  and conversation records omit it. Finish ongoing work or plan to take
+  it over by hand before upgrading, and
   [restart the daemon and views](compatibility.md#upgrade-from-state-format-9-to-10).
-  ([#979](https://github.com/alimanfoo/dreamcatcher/pull/979))
+  ([#979](https://github.com/alimanfoo/dreamcatcher/pull/979),
+  [#982](https://github.com/alimanfoo/dreamcatcher/pull/982))
 
 ### Added
 

@@ -71,6 +71,7 @@ from dreamcatcher.git import (
     push_branch,
 )
 from dreamcatcher.github import CheckResult, PullRequestMergeState, PullRequestState
+from dreamcatcher.harness_adapters import AgentWorkKind
 from dreamcatcher.pull_request_work import (
     cancel_pull_request_work,
     compose_work_branch,
@@ -388,9 +389,11 @@ def test_a_closed_pull_request_leaves_its_label_consumed_until_it_is_reapplied(
 
     previous, current = read_assignments(state=scheduler.context.state)
     assert previous.ending is not None
+    assert previous.record.kind is AgentWorkKind.ASSIGNMENT
     assert previous.record.label_applied_at == LABEL_APPLIED_AT
     assert restarted.launched_agent_work_identifiers == [current.identifier]
     assert current.identifier != previous.identifier
+    assert current.record.kind is AgentWorkKind.ASSIGNMENT
     assert current.record.label_applied_at == reapplied_at
 
 

@@ -146,7 +146,7 @@ def write_assignment(
     agent_work._record_agent_work(
         state=state,
         identifier=identifier,
-        record=agent_work.AgentWorkRecord(
+        record=agent_work.PullRequestWorkRecord(
             issue=issue,
             title=f"Issue {issue}" if title is None else title,
             dispatch_label="dream:smith",
@@ -194,11 +194,10 @@ def write_conversation(
     work = agent_work._record_agent_work(
         state=state,
         identifier=identifier,
-        record=agent_work.AgentWorkRecord(
+        record=agent_work.ConversationWorkRecord(
             issue=issue,
             title=f"Issue {issue}",
             dispatch_label=dispatch_label,
-            label_applied_at=None,
             kind=AgentWorkKind.CONVERSATION,
             harness=harness,
             model="opus[1m]",
@@ -236,7 +235,7 @@ def write_campaign(
     work = agent_work._record_agent_work(
         state=state,
         identifier=compose_campaign_identifier(issue=issue, at=at),
-        record=agent_work.AgentWorkRecord(
+        record=agent_work.PullRequestWorkRecord(
             issue=issue,
             title=f"Parent {issue}",
             dispatch_label=dispatch_label,

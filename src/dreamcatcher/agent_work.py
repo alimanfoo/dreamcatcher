@@ -14,8 +14,9 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
+from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, ConfigDict, Field, RootModel
 
 from dreamcatcher.agent_rounds import (
     AgentRoundPaths,
@@ -26,7 +27,9 @@ from dreamcatcher.agent_rounds import (
 from dreamcatcher.commands import CommandError
 from dreamcatcher.config import (
     AgentHarness,
-    DispatchRoute,
+    AssignmentRoute,
+    CampaignRoute,
+    ConversationRoute,
     QuotableText,
     identify_label,
 )
@@ -75,38 +78,68 @@ _AGENT_WORK_IDENTIFIER_PATTERN = re.compile(
 
 
 @dataclass(frozen=True, kw_only=True)
-class DispatchRequest:
-    """Hold the route and facts that new work records for a dispatch request.
+class PullRequestDispatchRequest:
+    """Hold the route and application time for an assignment or campaign request.
 
     The application time identifies the request an assignment or campaign
     consumes. A named base records a choice of a branch other than the default.
     """
 
-    route: DispatchRoute
-    label_applied_at: datetime | None
+    route: AssignmentRoute | CampaignRoute
+    label_applied_at: datetime
     base_branch: str | None = None
 
 
-class AgentWorkRecord(WriteOnceDreamcatcherDocument):
-    """Model the issue, title, label and kind of a piece of agent work, and its recipe.
+@dataclass(frozen=True, kw_only=True)
+class ConversationDispatchRequest:
+    """Hold the route for a conversation request."""
+
+    route: ConversationRoute
+
+
+type DispatchRequest = PullRequestDispatchRequest | ConversationDispatchRequest
+
+
+class _AgentWorkRecord(WriteOnceDreamcatcherDocument):
+    """Model the issue, title, label and recipe of a piece of agent work.
 
     Creation writes the record once, and nothing writes it again. Every round
     reads this record, so later config edits do not change work in progress.
-    The application time records the request an assignment or campaign
-    consumed. Conversations have no application time in their record.
     """
 
     issue: int
     title: str
     dispatch_label: str
-    label_applied_at: AwareDatetime | None
-    kind: AgentWorkKind
     harness: AgentHarness
     model: QuotableText
     effort: QuotableText
     harness_config: HarnessConfig = Field(default_factory=dict)
     instructions: str
     base_branch: str | None = None
+
+
+class PullRequestWorkRecord(_AgentWorkRecord):
+    """Record the application time of the request an assignment or campaign consumed."""
+
+    kind: Literal[AgentWorkKind.ASSIGNMENT, AgentWorkKind.CAMPAIGN]
+    label_applied_at: AwareDatetime
+
+
+class ConversationWorkRecord(_AgentWorkRecord):
+    """Record a conversation, whose dispatch label acts as a switch."""
+
+    kind: Literal[AgentWorkKind.CONVERSATION]
+
+
+type AgentWorkRecord = PullRequestWorkRecord | ConversationWorkRecord
+
+
+class _AgentWorkRecordDocument(
+    RootModel[Annotated[AgentWorkRecord, Field(discriminator="kind")]],
+    WriteOnceDreamcatcherDocument,
+):
+    # The root has no fields of its own. Each record still rejects extra fields.
+    model_config = ConfigDict(extra=None)
 
 
 class AgentWorkEndReason(StrEnum):
@@ -265,29 +298,26 @@ def create_agent_work(
     everything else.
     """
     route = request.route
-    label_applied_at = request.label_applied_at
     harness = route.choose_harness(preferred_harness=preferred_harness)
     recipe = route.recipes[harness]
+    record_fields = {
+        "issue": issue,
+        "title": title,
+        "dispatch_label": route.label,
+        "kind": route.kind,
+        "harness": harness,
+        "model": recipe.model,
+        "effort": recipe.effort,
+        "harness_config": recipe.config,
+        "instructions": compose_issue_instructions(template=recipe.prompt, issue=issue),
+    }
+    if isinstance(request, PullRequestDispatchRequest):
+        record_fields["label_applied_at"] = request.label_applied_at.astimezone(UTC)
+        record_fields["base_branch"] = request.base_branch
     return _record_agent_work(
         state=state,
         identifier=_compose_agent_work_identifier(issue=issue, kind=route.kind, at=at),
-        record=AgentWorkRecord(
-            issue=issue,
-            title=title,
-            dispatch_label=route.label,
-            label_applied_at=(
-                None if label_applied_at is None else label_applied_at.astimezone(UTC)
-            ),
-            kind=route.kind,
-            harness=harness,
-            model=recipe.model,
-            effort=recipe.effort,
-            harness_config=recipe.config,
-            instructions=compose_issue_instructions(
-                template=recipe.prompt, issue=issue
-            ),
-            base_branch=request.base_branch,
-        ),
+        record=_AgentWorkRecordDocument.model_validate(record_fields).root,
     )
 
 
@@ -344,7 +374,7 @@ def find_agent_work(*, state: StateDirectory, identifier: str) -> AgentWork | No
     return _read_agent_work(
         state=state,
         directory=directory,
-        record=read_json(model=AgentWorkRecord, path=directory / _WORK_RECORD_NAME),
+        record=_read_agent_work_record(path=directory / _WORK_RECORD_NAME),
     )
 
 
@@ -389,12 +419,16 @@ def _read_selected_agent_work(
         path = directory / _WORK_RECORD_NAME
         if not path.is_file():
             continue
-        record = read_json(model=AgentWorkRecord, path=path)
+        record = _read_agent_work_record(path=path)
         if is_selected(record):
             selected.append(
                 _read_agent_work(state=state, directory=directory, record=record)
             )
     return selected
+
+
+def _read_agent_work_record(*, path: Path) -> AgentWorkRecord:
+    return read_json(model=_AgentWorkRecordDocument, path=path).root
 
 
 def _read_agent_work(

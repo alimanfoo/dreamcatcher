@@ -62,7 +62,7 @@ class CodexRecipe(DispatchRecipe):
     config: CodexConfig = Field(default_factory=dict)
 
 
-class DispatchRoute(DreamcatcherDocument):
+class _DispatchRoute(DreamcatcherDocument):
     """Map one dispatch label to its available dispatch recipes.
 
     The label is the route's identity, so no two routes carry the same one.
@@ -107,22 +107,25 @@ class DispatchRoute(DreamcatcherDocument):
         return self
 
 
-class AssignmentRoute(DispatchRoute):
+class AssignmentRoute(_DispatchRoute):
     """Map an assignment label to its available dispatch recipes."""
 
     kind: ClassVar[AgentWorkKind] = AgentWorkKind.ASSIGNMENT
 
 
-class CampaignRoute(DispatchRoute):
+class CampaignRoute(_DispatchRoute):
     """Map a campaign label to its available dispatch recipes."""
 
     kind: ClassVar[AgentWorkKind] = AgentWorkKind.CAMPAIGN
 
 
-class ConversationRoute(DispatchRoute):
+class ConversationRoute(_DispatchRoute):
     """Map a conversation label to its available dispatch recipes."""
 
     kind: ClassVar[AgentWorkKind] = AgentWorkKind.CONVERSATION
+
+
+type DispatchRoute = AssignmentRoute | CampaignRoute | ConversationRoute
 
 
 def identify_label(*, name: str) -> str:
@@ -131,17 +134,6 @@ def identify_label(*, name: str) -> str:
     Two names are one label exactly when their identities are equal.
     """
     return name.casefold()
-
-
-def _identify_routes[Route: DispatchRoute](
-    *, labels: list[str], routes: list[Route]
-) -> list[Route]:
-    """Return configured routes matching the observed labels."""
-    routes_by_identity = {identify_label(name=route.label): route for route in routes}
-    identities = sorted(
-        {identify_label(name=label) for label in labels} & routes_by_identity.keys()
-    )
-    return [routes_by_identity[identity] for identity in identities]
 
 
 class DreamcatcherConfig(DreamcatcherDocument):
@@ -169,9 +161,15 @@ class DreamcatcherConfig(DreamcatcherDocument):
         self, *, kind: AgentWorkKind, labels: list[str]
     ) -> list[DispatchRoute]:
         """Return the routes of one kind matching the observed labels."""
-        return _identify_routes(
-            labels=labels, routes=[route for route in self.routes if route.kind is kind]
+        routes_by_identity = {
+            identify_label(name=route.label): route
+            for route in self.routes
+            if route.kind is kind
+        }
+        identities = sorted(
+            {identify_label(name=label) for label in labels} & routes_by_identity.keys()
         )
+        return [routes_by_identity[identity] for identity in identities]
 
     @model_validator(mode="after")
     def _require_one_route_per_label(self) -> Self:
