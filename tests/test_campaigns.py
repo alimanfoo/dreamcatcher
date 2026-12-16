@@ -156,7 +156,7 @@ def compose_child(**fields) -> CampaignChild:
     )
 
 
-SECOND_STAGE = compose_child(issue=22, title="Stage 2", assignment=None)
+SECOND_CHILD = compose_child(issue=22, title="Stage 2", assignment=None)
 ENDED = compose_child_assignment(
     observed_pull_request=None, ending=AgentWorkEndReason.COMPLETED
 )
@@ -354,7 +354,7 @@ CHANGES = CampaignChildChange
 )
 def test_a_change_to_a_child_notifies_the_lead(previous, current, changes):
     notifications = compare_campaign_children(
-        previous=[*previous, SECOND_STAGE], current=[*current, SECOND_STAGE]
+        previous=[*previous, SECOND_CHILD], current=[*current, SECOND_CHILD]
     )
 
     assert notifications == [CampaignChildNotification(issue=21, changes=changes)]
@@ -362,8 +362,8 @@ def test_a_change_to_a_child_notifies_the_lead(previous, current, changes):
 
 def test_a_removed_child_notifies_after_the_current_children():
     notifications = compare_campaign_children(
-        previous=[compose_child(), SECOND_STAGE],
-        current=[SECOND_STAGE, compose_child(issue=23)],
+        previous=[compose_child(), SECOND_CHILD],
+        current=[SECOND_CHILD, compose_child(issue=23)],
     )
 
     assert notifications == [
@@ -375,7 +375,7 @@ def test_a_removed_child_notifies_after_the_current_children():
 @pytest.mark.parametrize(
     ("previous", "current"),
     [
-        ([compose_child(), SECOND_STAGE], [SECOND_STAGE, compose_child()]),
+        ([compose_child(), SECOND_CHILD], [SECOND_CHILD, compose_child()]),
         (
             [compose_child(is_settled=False)],
             [

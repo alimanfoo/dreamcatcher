@@ -1628,7 +1628,7 @@ def test_a_branch_that_will_not_go_is_reported(assigned_checkout, gh):
     assert ASSIGNMENT_BRANCH in list_branches(root=assigned_checkout)
 
 
-def test_a_last_round_that_fails_leaves_its_assignment_open(
+def test_a_last_round_that_errored_leaves_its_assignment_open(
     assigned_checkout, gh, harnesses
 ):
     write_assignment_round(
