@@ -208,7 +208,7 @@ def test_the_config_identifies_assignment_routes_without_giving_one_precedence(
     assert [route.label for route in routes] == ["dream:less", "dream:smith"]
 
 
-def test_a_label_either_harness_can_run_runs_on_the_one_the_run_named(tmp_path):
+def test_a_label_either_harness_can_run_runs_on_the_one_the_daemon_run_named(tmp_path):
     write_config(root=tmp_path, text=CONFIG)
 
     route = read_dreamcatcher_config(root=tmp_path).assignment[0]
@@ -222,7 +222,9 @@ def test_a_label_either_harness_can_run_runs_on_the_one_the_run_named(tmp_path):
     )
 
 
-def test_a_label_one_harness_can_run_runs_on_that_one_whatever_the_run_named(tmp_path):
+def test_a_single_harness_label_runs_on_its_harness_regardless_of_daemon_run(
+    tmp_path,
+):
     write_config(root=tmp_path, text=WITHOUT_CODEX)
 
     route = read_dreamcatcher_config(root=tmp_path).assignment[0]

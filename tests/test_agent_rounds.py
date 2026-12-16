@@ -696,7 +696,7 @@ def test_a_round_discards_final_output_left_by_an_unrecorded_attempt(
     assert not paths.final_output.exists()
 
 
-def test_a_finisher_that_fails_fails_the_round_and_says_why(fake, worktree, directory):
+def test_a_finisher_that_fails_errors_the_round_and_says_why(fake, worktree, directory):
     fake(program="claude").replies(stdout=stream_final_result(result="The answer."))
     paths = compose_round_paths(worktree=worktree, directory=directory)
     finish_round = Mock(side_effect=ReportableError("could not post the answer"))

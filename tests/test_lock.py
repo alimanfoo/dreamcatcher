@@ -199,7 +199,7 @@ def test_a_lock_that_cannot_be_probed_says_so(tmp_path):
         is_daemon_lock_held(path=lock)
 
 
-def test_a_release_that_cannot_happen_leaves_the_failure_that_ended_the_run(
+def test_a_release_that_cannot_happen_leaves_the_failure_that_ended_the_daemon_run(
     tmp_path, monkeypatch
 ):
     def refuse_release(self, /, *, force=False):

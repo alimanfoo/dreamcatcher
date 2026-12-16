@@ -403,7 +403,7 @@ def test_a_labelled_parent_starts_a_lead_that_reads_its_input_and_posts_nothing(
     assert all("POST" not in call.arguments for call in gh.calls)
 
 
-def test_a_lead_that_took_its_turn_waits_through_further_updates(
+def test_a_lead_that_consumed_its_input_waits_through_further_updates(
     campaign_scheduler, harnesses
 ):
     scheduler, gh = campaign_scheduler
@@ -654,9 +654,7 @@ def count_reads_past_the_blockers(*, gh) -> int:
     )
 
 
-def test_an_open_blocker_queues_the_campaign_with_no_lead(
-    campaign_scheduler, harnesses
-):
+def test_an_open_blocker_holds_the_campaign_with_no_lead(campaign_scheduler, harnesses):
     scheduler, gh = campaign_scheduler
     offer_parent(gh=gh)
     offer_blockers(
@@ -688,9 +686,7 @@ def test_an_open_blocker_queues_the_campaign_with_no_lead(
     assert harnesses["claude"].calls == []
 
 
-def test_a_queued_campaign_starts_once_its_blockers_close(
-    campaign_scheduler, harnesses
-):
+def test_a_held_campaign_starts_once_its_blockers_close(campaign_scheduler, harnesses):
     scheduler, gh = campaign_scheduler
     offer_parent(gh=gh)
     offer_blockers(gh=gh, blockers=[compose_blocker(number=18, state="open")])

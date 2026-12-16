@@ -32,9 +32,9 @@ MERGED_BRANCH = "dream-catcher-GH7-20260819-184158"
 # The phase 4 issue, which the phase 3 issue blocks.
 BLOCKED = 9
 BLOCKING = 8
-# The campaign issue, whose first stage is one of its children.
+# The campaign issue, whose first sub-issue is one of its children.
 PARENT = 593
-FIRST_STAGE = 654
+FIRST_CHILD = 654
 # An issue labelled `accepted`, a label since renamed `ready-to-implement`.
 RENAMED_LABEL_ISSUE = 638
 
@@ -96,13 +96,13 @@ def test_a_parent_names_its_children():
     found = list_sub_issues(repository=REPOSITORY, issue=PARENT)
 
     assert isinstance(found, list)
-    assert (FIRST_STAGE, REPOSITORY) in [
+    assert (FIRST_CHILD, REPOSITORY) in [
         (child.number, child.repository) for child in found
     ]
 
 
 def test_a_sub_issue_names_its_parent():
-    parent = read_issue_parent(repository=REPOSITORY, issue=FIRST_STAGE)
+    parent = read_issue_parent(repository=REPOSITORY, issue=FIRST_CHILD)
 
     assert isinstance(parent, ParentIssue)
     assert (parent.number, parent.repository) == (PARENT, REPOSITORY)

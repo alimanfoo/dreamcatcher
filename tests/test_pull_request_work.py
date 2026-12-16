@@ -286,7 +286,7 @@ def test_an_assignment_titles_its_pull_request_after_its_record(state, route, gh
     )
 
 
-def test_an_assignment_runs_on_the_harness_the_run_named(state, route):
+def test_an_assignment_runs_on_the_harness_the_daemon_run_named(state, route):
     assignment = open_assignment(
         state=state,
         route=route,

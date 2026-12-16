@@ -390,7 +390,7 @@ def test_a_round_that_ended_well_says_what_it_spent():
     ]
 
 
-def test_a_round_that_failed_closes_with_what_went_wrong():
+def test_a_round_that_errored_closes_with_what_went_wrong():
     line = compose_stream_line(type="turn.failed", error={"message": "no such model"})
 
     assert CODEX_ADAPTER.read(line=line) == [

@@ -129,7 +129,7 @@ def test_a_conversation_is_recorded_without_a_worktree(tmp_path):
     assert read_agent_work(state=state) == [created]
 
 
-def test_a_new_conversation_records_the_preferred_harness_recipe(cloned_repo):
+def test_a_new_conversation_records_the_preferred_harness_dispatch_recipe(cloned_repo):
     state = StateDirectory(root=cloned_repo)
     route = ConversationRoute(
         label="dream:conversation",

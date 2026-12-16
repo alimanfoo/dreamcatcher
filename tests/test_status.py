@@ -301,7 +301,7 @@ def test_the_instance_records_name_the_harness_and_version(state):
     assert found.daemon.pid is None
 
 
-def test_a_live_daemon_that_has_not_named_its_run_has_no_pid(tmp_path):
+def test_a_live_daemon_that_has_not_named_its_daemon_run_has_no_pid(tmp_path):
     state = StateDirectory(root=tmp_path)
     hold_daemon_lock_for_test(path=state.lock)
 
@@ -933,7 +933,7 @@ def test_a_draft_pull_request_with_nothing_new_is_idle_needing_feedback(state):
     assert read_sole_assignment_status(state=state).detail == "needs feedback"
 
 
-def test_a_finished_pull_request_whose_wrap_up_round_took_its_turn_is_idle(state):
+def test_a_finished_pull_request_whose_wrap_up_round_consumed_its_input_is_idle(state):
     write_round(
         directory=state.work / ASSIGNMENT_ID,
         number=1,
@@ -1575,7 +1575,7 @@ def test_active_assignments_give_no_guidance_after_their_routes_are_removed(stat
         ),
     ],
 )
-def test_a_daemon_fact_says_whether_it_runs_and_which_run_it_is(
+def test_a_daemon_fact_says_whether_it_runs_and_which_daemon_run_it_is(
     is_running, run, expected
 ):
     daemon = DreamcatcherDaemonStatus(is_running=is_running, run=run)
