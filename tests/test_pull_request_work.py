@@ -34,8 +34,8 @@ from dreamcatcher.agent_rounds import (
 from dreamcatcher.agent_work import (
     AgentWorkEnding,
     AgentWorkEndReason,
-    AgentWorkRecord,
-    DispatchRequest,
+    PullRequestDispatchRequest,
+    PullRequestWorkRecord,
     create_agent_work,
     read_agent_work_at_issue,
     record_harness_session_identifier,
@@ -118,7 +118,7 @@ def record_assignment(
     """Record the assignment at issue 12, as the scheduler does when it picks one."""
     return create_agent_work(
         state=state,
-        request=DispatchRequest(
+        request=PullRequestDispatchRequest(
             route=route, label_applied_at=LABEL_APPLIED_AT, base_branch=base_branch
         ),
         preferred_harness=preferred_harness,
@@ -137,7 +137,9 @@ def open_assignment(*, state, route, preferred_harness, issue, at):
     """Record an assignment and open its pull request, as its opening round does."""
     assignment = create_agent_work(
         state=state,
-        request=DispatchRequest(route=route, label_applied_at=LABEL_APPLIED_AT),
+        request=PullRequestDispatchRequest(
+            route=route, label_applied_at=LABEL_APPLIED_AT
+        ),
         preferred_harness=preferred_harness,
         issue=issue,
         title="The issue title",
@@ -175,7 +177,7 @@ def route(checkout):
 def read_assignment_record(*, state):
     """Return the record that the assignment wrote about itself."""
     record = state.work / ASSIGNMENT_ID / "work.json"
-    return AgentWorkRecord.model_validate_json(record.read_text(encoding="utf-8"))
+    return PullRequestWorkRecord.model_validate_json(record.read_text(encoding="utf-8"))
 
 
 def test_an_assignment_cuts_a_worktree_of_its_own_under_the_state_directory(

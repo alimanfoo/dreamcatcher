@@ -2,7 +2,6 @@
 
 from collections.abc import Sequence
 from dataclasses import replace
-from datetime import UTC, datetime
 from functools import cache, partial
 
 from dreamcatcher.agent_work import AgentWork, AgentWorkEndReason, DispatchRequest
@@ -106,14 +105,16 @@ def create_assignment_request_inspector(
 
     Requests with the same parent share a campaign base decision.
     """
+    campaign_work = (
+        (record, work)
+        for work in all_work
+        if (record := work.record).kind is AgentWorkKind.CAMPAIGN
+    )
     campaigns = {
-        work.record.issue: work
-        for work in sorted(
-            (work for work in all_work if work.record.kind is AgentWorkKind.CAMPAIGN),
-            key=lambda work: (
-                work.record.label_applied_at or datetime.min.replace(tzinfo=UTC),
-                work.identifier,
-            ),
+        record.issue: work
+        for record, work in sorted(
+            campaign_work,
+            key=lambda campaign: (campaign[0].label_applied_at, campaign[1].identifier),
         )
     }
     find_campaign_base = cache(

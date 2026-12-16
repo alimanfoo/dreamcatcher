@@ -62,7 +62,7 @@ class CodexRecipe(DispatchRecipe):
     config: CodexConfig = Field(default_factory=dict)
 
 
-class DispatchRoute(DreamcatcherDocument):
+class _DispatchRoute(DreamcatcherDocument):
     """Map one dispatch label to its available dispatch recipes.
 
     The label is the route's identity, so no two routes carry the same one.
@@ -107,22 +107,25 @@ class DispatchRoute(DreamcatcherDocument):
         return self
 
 
-class AssignmentRoute(DispatchRoute):
+class AssignmentRoute(_DispatchRoute):
     """Map an assignment label to its available dispatch recipes."""
 
     kind: ClassVar[AgentWorkKind] = AgentWorkKind.ASSIGNMENT
 
 
-class CampaignRoute(DispatchRoute):
+class CampaignRoute(_DispatchRoute):
     """Map a campaign label to its available dispatch recipes."""
 
     kind: ClassVar[AgentWorkKind] = AgentWorkKind.CAMPAIGN
 
 
-class ConversationRoute(DispatchRoute):
+class ConversationRoute(_DispatchRoute):
     """Map a conversation label to its available dispatch recipes."""
 
     kind: ClassVar[AgentWorkKind] = AgentWorkKind.CONVERSATION
+
+
+type DispatchRoute = AssignmentRoute | CampaignRoute | ConversationRoute
 
 
 def identify_label(*, name: str) -> str:
@@ -133,7 +136,7 @@ def identify_label(*, name: str) -> str:
     return name.casefold()
 
 
-def _identify_routes[Route: DispatchRoute](
+def _identify_routes[Route: _DispatchRoute](
     *, labels: list[str], routes: list[Route]
 ) -> list[Route]:
     """Return configured routes matching the observed labels."""

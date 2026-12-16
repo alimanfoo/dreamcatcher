@@ -16,7 +16,10 @@ from dreamcatcher.agent_rounds import (
 from dreamcatcher.agent_work import (
     AgentWork,
     AgentWorkEndReason,
+    ConversationDispatchRequest,
     DispatchRequest,
+    PullRequestDispatchRequest,
+    PullRequestWorkRecord,
     create_agent_work,
     read_agent_work,
     record_harness_session_identifier,
@@ -24,7 +27,7 @@ from dreamcatcher.agent_work import (
     remove_agent_work_worktree,
     request_round_stop_if_ended,
 )
-from dreamcatcher.config import AgentHarness, DispatchRoute
+from dreamcatcher.config import AgentHarness, ConversationRoute, DispatchRoute
 from dreamcatcher.errors import ReportableError
 from dreamcatcher.github import (
     Issue,
@@ -384,26 +387,23 @@ class Scheduler:
         )
         if not isinstance(application, LabellingEvent):
             return Inspection(row=row.model_copy(update={"finding": application}))
-        label_applied_at = (
-            None if route.kind is AgentWorkKind.CONVERSATION else application.applied_at
-        )
-        consumed_applications = (
-            work.record.label_applied_at
+        request: DispatchRequest
+        if isinstance(route, ConversationRoute):
+            request = ConversationDispatchRequest(route=route)
+        elif any(
+            record.label_applied_at >= application.applied_at
             for work in work_at_issue
-            if work.record.kind is route.kind
-        )
-        if label_applied_at is not None and any(
-            consumed_at >= label_applied_at
-            for consumed_at in filter(None, consumed_applications)
+            if isinstance(record := work.record, PullRequestWorkRecord)
+            and record.kind is route.kind
         ):
             return Inspection(
                 row=row.model_copy(update={"finding": RequestConsumedFinding()})
             )
-        return inspect_request(
-            issue=issue,
-            request=DispatchRequest(route=route, label_applied_at=label_applied_at),
-            row=row,
-        )
+        else:
+            request = PullRequestDispatchRequest(
+                route=route, label_applied_at=application.applied_at
+            )
+        return inspect_request(issue=issue, request=request, row=row)
 
     def _launch_candidates(
         self,

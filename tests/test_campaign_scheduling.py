@@ -373,6 +373,7 @@ def test_a_labelled_parent_starts_a_lead_that_reads_its_input_and_posts_nothing(
     ]
     campaign = read_campaign(state=scheduler.context.state, issue=PARENT)
     assert campaign is not None
+    assert campaign.record.kind is AgentWorkKind.CAMPAIGN
     assert campaign.record.label_applied_at == LABEL_APPLIED_AT
     assert campaign.harness_session_identifier == "lead-session"
     assert campaign.rounds[0].outcome is AgentRoundOutcome.SUCCESSFUL
@@ -573,6 +574,7 @@ def test_a_closed_campaign_pull_request_needs_a_new_label_application_to_start_a
     campaign = read_campaign(state=scheduler.context.state, issue=PARENT)
     assert campaign is not None
     assert campaign.identifier == identifier
+    assert campaign.record.kind is AgentWorkKind.CAMPAIGN
     assert campaign.record.label_applied_at == reapplied_at
 
 

@@ -861,21 +861,22 @@ The architecture persists facts needed to recover identity, ownership,
 and acknowledged work.
 
 Creation writes the work record, `work.json`, once, and nothing writes
-it again. The same record serves every kind of agent work. It persists:
+it again. The record's kind selects its shape when it is read. Every
+work record persists:
 
 - the issue identifier, while the agent work identifier names the
   directory that holds the record and the worktree;
 - the issue title captured at creation;
 - the dispatch label and the kind of agent work;
-- the GitHub application time of the label that started an assignment or
-  campaign;
 - the selected harness, model, effort and harness config;
-- the base branch for pull request work, when explicitly selected;
 - the work's instructions, which are the recipe's prompt with the issue
   filled in.
 
-The branch of pull request work is named from its identifier, and its
-pull request number is in `pull-request.json`.
+An assignment or campaign record also requires the GitHub application
+time of the label that started it and records the base branch when one
+was explicitly selected. A conversation record has no label application
+time. The branch of pull request work is named from its identifier, and
+its pull request number is in `pull-request.json`.
 
 Every fact that changes later has a file of its own beside the record.
 Each write replaces that file whole and merges nothing into it, so the

@@ -1202,7 +1202,9 @@ def test_a_reopened_issue_with_its_conversation_label_answers_the_next_comment(
     conversation = read_conversation(state=scheduler.context.state, issue=8)
     assert conversation is not None
     assert conversation.identifier == new_identifier
-    assert conversation.record.label_applied_at is None
+    assert "label_applied_at" not in json.loads(
+        (conversation.directory / "work.json").read_bytes()
+    )
     assert conversation.rounds[0].outcome is AgentRoundOutcome.SUCCESSFUL
     assert sum(call.arguments[:4] == POST_PATH.split() for call in gh.calls) == 2
 
