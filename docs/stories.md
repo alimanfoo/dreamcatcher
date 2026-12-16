@@ -814,16 +814,17 @@ run, the tabs give no such guidance, because no routes are known yet.
 Both show the daemon's last update, and keep showing it after the daemon
 stops, so the user can still see where things stood.
 
-The user can choose a theme for each repository's web pages. Their
-browser remembers one choice for each repository, once its daemon has
-run, so pages for different repositories can keep different themes.
+The user chooses Matrix, Nature or Dusk in the web page header. Nature
+uses a light palette, and Dusk uses a dark palette. Their browser
+remembers one choice for each repository, once its daemon has run, so
+pages for different repositories can keep different themes.
 
 The home page also shows that agents are at work without asking the user
 to read anything. Each theme has a small moving motif of its own: in
-Matrix a falling column of glyphs, and in Nature a falling dandelion
-seed on a light page and a firefly on a dark one. One motif moves in the
-page's side margins for each working agent, the same count that the
-agent capacity gives, and nothing moves there when no agent works.
+Matrix a falling column of glyphs, in Nature a falling dandelion seed,
+and in Dusk a firefly. One motif moves in the page's side margins for
+each working agent, the same count that the agent capacity gives, and
+nothing moves there when no agent works.
 
 A tab with nothing active holds a calm field of the same motif beneath
 its hint, where the seeds rise rather than fall, so the field cannot be

@@ -710,10 +710,11 @@ each horizontal place and movement to the side margin between the
 window's edge and the content's text, including the theme's side
 padding. It keeps the motif's fixed size and preserves the mockup's
 places at 1440px. The home page's refresh redraws the motifs with the
-page, so the count stays true without a script of their own. Nature
-draws both a seed and a firefly for each motif, and its stylesheet shows
-the seeds on a light page and the fireflies on a dark one, so the motif
-always suits the sky behind it.
+page, so the count stays true without a script of their own. The web
+application registers Matrix, Nature and Dusk with their assets. Nature
+and Dusk share a stylesheet and a script for the sky. The macros draw
+both a seed and a firefly for each motif in those two themes, and the
+shared stylesheet shows the seeds in Nature and the fireflies in Dusk.
 
 `home.js` observes the site header's rendered height and writes it to
 the shared stylesheet variable, so the fixed working-motif layer begins

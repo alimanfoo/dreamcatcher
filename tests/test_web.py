@@ -111,12 +111,14 @@ WEB_ASSIGNMENT_PAGES = {
 }
 
 
-def render_home(*, state: StateDirectory) -> str:
+def render_home(*, state: StateDirectory, theme: str | None = None) -> str:
     """Render the home page against a pinned clock."""
     application = _create_app(
         state=state, clock=lambda: LOOKED_AT, zone=DISPLAY_TIME_ZONE
     )
-    response = application.test_client().get("/")
+    response = application.test_client().get(
+        "/", query_string={} if theme is None else {"theme": theme}
+    )
     assert response.status_code == 200
     return response.get_data(as_text=True)
 
@@ -183,6 +185,19 @@ def test_a_state_directory_renders_as_its_golden_home(name, tmp_path, pytestconf
     assert_matches_view_golden(
         rendered=page,
         path=FIXTURES / "web" / f"{name}.html",
+        config=pytestconfig,
+    )
+
+
+def test_the_dusk_home_renders_as_its_golden(tmp_path, pytestconfig):
+    state = StateDirectory(root=tmp_path)
+    WEB_STATUS_REPORTS["at-cap"](state=state)
+
+    page = render_home(state=state, theme="dusk")
+
+    assert_matches_view_golden(
+        rendered=page,
+        path=FIXTURES / "web" / "at-cap-dusk.html",
         config=pytestconfig,
     )
 
@@ -1345,7 +1360,7 @@ def test_two_repositories_remember_different_theme_choices(tmp_path):
     second_app = _create_app(state=second_state)
     write_text(text="foo/bar-baz\n", path=first_state.repository)
     write_text(text="foo-bar/baz\n", path=second_state.repository)
-    first_choice = first_app.test_client(use_cookies=False).get("/?theme=nature")
+    first_choice = first_app.test_client(use_cookies=False).get("/?theme=dusk")
     second_choice = second_app.test_client(use_cookies=False).get("/?theme=matrix")
     browser_cookies = "; ".join(
         (
@@ -1361,7 +1376,11 @@ def test_two_repositories_remember_different_theme_choices(tmp_path):
         "/", headers={"Cookie": browser_cookies}
     )
 
-    assert 'data-web-theme="nature"' in first_remembered.text
+    assert 'data-web-theme="dusk"' in first_remembered.text
+    assert (
+        '<a class="theme-choice" href="?theme=dusk" aria-current="page">Dusk</a>'
+        in first_remembered.text
+    )
     assert 'data-web-theme="matrix"' in second_remembered.text
 
 

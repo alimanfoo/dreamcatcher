@@ -36,8 +36,15 @@ the change.
   [restart the daemon and views](compatibility.md#upgrade-from-state-format-9-to-10).
   ([#979](https://github.com/alimanfoo/dreamcatcher/pull/979))
 
+### Added
+
+- The web theme picker offers Dusk, the dark counterpart to Nature.
+  ([#981](https://github.com/alimanfoo/dreamcatcher/pull/981))
+
 ### Changed
 
+- The Nature web theme now always uses its light palette.
+  ([#981](https://github.com/alimanfoo/dreamcatcher/pull/981))
 - Campaign leads see each sub-issue assignment's newest round as `round`
   in their input. A sub-issue that is retried and returns to fault hands
   back even if the lead last saw it in fault.

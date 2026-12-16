@@ -65,6 +65,10 @@ has no open pull request; idle while it waits for a comment; or unknown
 because a read failed or GitHub could not yet tell. Open a piece of work
 to see its rounds and live feed.
 
+Use the theme picker in the web page header to choose Matrix, light
+Nature or dark Dusk. Nature is the default. Your browser remembers the
+selection for each repository once its daemon has run.
+
 ## Monitor from the terminal
 
 Use `status` for the whole repository:
