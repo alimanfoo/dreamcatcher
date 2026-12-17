@@ -5,7 +5,7 @@
     <summary>{{ overview.summary }}</summary>
     {%- with id_prefix = campaign.identifier ~ "-" %}
       {% call work_list(overview, id_prefix=id_prefix) -%}
-        {% for status in overview.plain -%}
+        {% for status in overview.unrequested -%}
           {% set child = status.child -%}
           <article id="{{ id_prefix }}sub-issue-{{ child.issue }}" class="sub-issue-card{% if child.is_closed %} is-closed{% endif %}" aria-label="Sub-issue #{{ child.issue }}">
             {% call card_heading(child.issue, child.title) -%}

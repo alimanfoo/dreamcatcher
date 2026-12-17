@@ -59,10 +59,13 @@ status and the daemon's assignment routes.
 
 On the web home page's **Campaigns** tab, the campaign card links to its
 pull request and shows the closed sub-issue count. Expand the count to
-see each sub-issue and its assignment or requests. The assignments also
-appear on the **Assignments** tab. When the campaign ends, its card
-moves to the ended list, and GitHub keeps the sub-issue history. To
-follow the campaign in the terminal, use its parent issue number:
+see the sub-issues grouped as the **Assignments** tab groups work:
+active assignments, then requests in take-up order, then sub-issues with
+neither, then the ended assignments folded under their count. The
+assignments also appear on the **Assignments** tab. When the campaign
+ends, its card moves to the ended list, and GitHub keeps the sub-issue
+history. To follow the campaign in the terminal, use its parent issue
+number:
 
 ```sh
 dreamcatcher view GH123

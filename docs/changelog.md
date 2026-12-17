@@ -29,6 +29,18 @@ the change.
 
 ## Unreleased
 
+## [v11.1.0](https://github.com/alimanfoo/dreamcatcher/releases/tag/v11.1.0) — 2026-12-17
+
+### Changed
+
+- Every list of agent work on the web, and an active campaign's
+  sub-issues, shows active work, then requests in the order they will be
+  taken up, then ended work folded under a count that names its kind,
+  such as "1 ended assignment". Available requests come first, and a
+  blocked request follows the requests that block it. The terminal's
+  `status` lists requests in the same order.
+  ([#992](https://github.com/alimanfoo/dreamcatcher/pull/992))
+
 ## [v11.0.0](https://github.com/alimanfoo/dreamcatcher/releases/tag/v11.0.0) — 2026-12-16
 
 ### Breaking

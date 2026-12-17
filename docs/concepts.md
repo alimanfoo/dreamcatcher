@@ -818,7 +818,10 @@ they contribute to the summary.
 
 A status report lists the open work of each kind in attention order,
 fault, working, waiting, idle, held and then unknown, followed by the
-requests of that kind with no open work. Ended work of every kind is
+requests of that kind with no open work in take-up order: the available
+requests, oldest issue first, then the others, each after any of those
+requests that blocks it and otherwise oldest first, with the oldest
+coming next when requests block each other. Ended work of every kind is
 counted apart from active work, in a collapsed list of ended work on the
 web home page and in a count of ended work in the terminal.
 

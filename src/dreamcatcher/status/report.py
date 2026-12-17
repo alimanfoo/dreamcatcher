@@ -150,7 +150,7 @@ _ROUTE_DOCUMENTATION = {
 
 
 @dataclass(frozen=True, kw_only=True)
-class CampaignChildStatus:
+class UnrequestedSubIssue:
     """Describe a campaign's sub-issue that has no assignment or request."""
 
     child: CampaignChild
@@ -162,13 +162,13 @@ class CampaignChildStatus:
 
 
 @dataclass(frozen=True, kw_only=True)
-class CampaignChildStatuses:
+class CampaignChildOverview:
     """Hold an active campaign's sub-issue statuses in the order they appear."""
 
     summary: str
     active: Sequence[AgentWorkStatus]
     requests: Sequence[RequestStatus]
-    plain: Sequence[CampaignChildStatus]
+    unrequested: Sequence[UnrequestedSubIssue]
     ended: Sequence[AgentWorkStatus]
 
 
@@ -372,7 +372,7 @@ class DreamcatcherStatusReport:
 
     def describe_campaign_children(
         self, *, campaign: AgentWorkStatus
-    ) -> CampaignChildStatuses | None:
+    ) -> CampaignChildOverview | None:
         """Describe an active campaign's sub-issues in the same order as the tabs.
 
         Use the newest local assignment at each issue, even before the next
@@ -403,7 +403,7 @@ class DreamcatcherStatusReport:
         issues_with_cards = assignments.keys() | {
             request.row.issue for request in requests
         }
-        return CampaignChildStatuses(
+        return CampaignChildOverview(
             summary=_summarise_campaign_children(
                 closed_summary=closed_summary,
                 assignments=assignments.values(),
@@ -415,8 +415,8 @@ class DreamcatcherStatusReport:
                 if status.work.identifier in identifiers
             ],
             requests=requests,
-            plain=[
-                CampaignChildStatus(child=child)
+            unrequested=[
+                UnrequestedSubIssue(child=child)
                 for child in children
                 if child.issue not in issues_with_cards
             ],
