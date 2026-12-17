@@ -1,7 +1,7 @@
 """Read status reports for a dreamcatcher instance."""
 
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import cast
@@ -151,21 +151,25 @@ _ROUTE_DOCUMENTATION = {
 
 @dataclass(frozen=True, kw_only=True)
 class CampaignChildStatus:
-    """Describe where one child of an active campaign stands.
-
-    The assignment is the newest local assignment at the child's issue, and
-    the requests are the child's requests for an assignment that have no open
-    work.
-    """
+    """Describe a campaign's sub-issue that has no assignment or request."""
 
     child: CampaignChild
-    assignment: AgentWorkStatus | None
-    requests: Sequence[RequestStatus]
 
     @property
     def issue_state(self) -> str:
         """Whether the child's issue is open or closed, in words."""
         return describe_issue_state(state=self.child.state)
+
+
+@dataclass(frozen=True, kw_only=True)
+class CampaignChildStatuses:
+    """Hold an active campaign's sub-issue statuses in the order they appear."""
+
+    summary: str
+    active: Sequence[AgentWorkStatus]
+    requests: Sequence[RequestStatus]
+    plain: Sequence[CampaignChildStatus]
+    ended: Sequence[AgentWorkStatus]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -366,69 +370,83 @@ class DreamcatcherStatusReport:
             reverse=True,
         )
 
-    def list_campaign_child_statuses(
+    def describe_campaign_children(
         self, *, campaign: AgentWorkStatus
-    ) -> list[CampaignChildStatus]:
-        """Return where each of an active campaign's children stands, in order.
+    ) -> CampaignChildStatuses | None:
+        """Describe an active campaign's sub-issues in the same order as the tabs.
 
-        A campaign has none when its status gives it no children, as when its
-        children are unknown. Each child's assignment is the newest local
-        assignment at the child's issue, so its card shows before the next tick
-        records the assignment on the campaign.
+        Use the newest local assignment at each issue, even before the next
+        tick records it on the campaign. Sub-issues with no assignment or
+        request keep the parent's order. An active campaign has a summary even
+        when its sub-issues are unknown.
         """
+        closed_summary = campaign.closed_children_summary
+        if closed_summary is None:
+            return None
+        children = campaign.children or ()
+        issues = {child.issue for child in children}
+        kind = AgentWorkKind.ASSIGNMENT
         assignments = {
             status.work.record.issue: status
             for status in sorted(
-                self._list_work_statuses(kind=AgentWorkKind.ASSIGNMENT),
+                self._list_work_statuses(kind=kind),
                 key=lambda status: status.work.identifier,
             )
+            if status.work.record.issue in issues
         }
-        requests = self.list_request_statuses(kind=AgentWorkKind.ASSIGNMENT)
-        return [
-            CampaignChildStatus(
-                child=child,
-                assignment=assignments.get(child.issue),
-                requests=[
-                    request for request in requests if request.row.issue == child.issue
-                ],
-            )
-            for child in campaign.children or ()
+        identifiers = {status.work.identifier for status in assignments.values()}
+        requests = [
+            request
+            for request in self.list_request_statuses(kind=kind)
+            if request.row.issue in issues
         ]
-
-    def summarise_campaign_children(self, *, campaign: AgentWorkStatus) -> str | None:
-        """Summarise an active campaign's children on one line.
-
-        GitHub's count of the closed children comes first, then one count for
-        each word that the chips of the nested assignments and requests show.
-        Other work has no summary.
-        """
-        summary = campaign.closed_children_summary
-        if summary is None:
-            return None
-        child_statuses = self.list_campaign_child_statuses(campaign=campaign)
-        counts = Counter(
-            word
-            for child_status in child_statuses
-            for word in (
-                *(
-                    []
-                    if child_status.assignment is None
-                    else [child_status.assignment.words]
-                ),
-                *(str(request.value) for request in child_status.requests),
-            )
+        issues_with_cards = assignments.keys() | {
+            request.row.issue for request in requests
+        }
+        return CampaignChildStatuses(
+            summary=_summarise_campaign_children(
+                closed_summary=closed_summary,
+                assignments=assignments.values(),
+                requests=requests,
+            ),
+            active=[
+                status
+                for status in self.list_active_work_statuses(kind=kind)
+                if status.work.identifier in identifiers
+            ],
+            requests=requests,
+            plain=[
+                CampaignChildStatus(child=child)
+                for child in children
+                if child.issue not in issues_with_cards
+            ],
+            ended=[
+                status
+                for status in self.list_ended_work_statuses(kind=kind)
+                if status.work.identifier in identifiers
+            ],
         )
-        words = [
-            f"{counts[word]} {word}"
-            for word in _CHILD_WORDS_IN_SUMMARY_ORDER
-            if counts[word]
-        ]
-        return f"{summary} · {', '.join(words)}" if words else summary
 
     def _list_work_statuses(self, *, kind: AgentWorkKind) -> list[AgentWorkStatus]:
         return [
             status for status in self.work_statuses if status.work.record.kind is kind
         ]
+
+
+def _summarise_campaign_children(
+    *,
+    closed_summary: str,
+    assignments: Iterable[AgentWorkStatus],
+    requests: Sequence[RequestStatus],
+) -> str:
+    counts = Counter(status.words for status in assignments)
+    counts.update(str(request.value) for request in requests)
+    words = [
+        f"{counts[word]} {word}"
+        for word in _CHILD_WORDS_IN_SUMMARY_ORDER
+        if counts[word]
+    ]
+    return f"{closed_summary} · {', '.join(words)}" if words else closed_summary
 
 
 def _collect_local_blockers(*, row: RequestRow) -> set[int]:

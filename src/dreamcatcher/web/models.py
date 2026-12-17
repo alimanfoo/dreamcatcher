@@ -8,6 +8,7 @@ from dreamcatcher.harness_adapters import AgentWorkKind
 from dreamcatcher.status import (
     AgentRoundTrigger,
     AgentWorkStatusValue,
+    CampaignChildStatus,
     DreamcatcherDaemonStatus,
     IssueFact,
     RequestStatus,
@@ -46,27 +47,14 @@ class WebAgentWorkCard:
 
 
 @dataclass(frozen=True, kw_only=True)
-class WebCampaignChild:
-    """Represent one child in its campaign's overview.
-
-    The child shows its assignment's card and its requests' cards, or its issue
-    and the issue's state alone when it has neither.
-    """
-
-    issue: int
-    title: str
-    issue_state: str
-    is_closed: bool
-    assignment: WebAgentWorkCard | None
-    requests: Sequence[RequestStatus]
-
-
-@dataclass(frozen=True, kw_only=True)
 class WebCampaignChildOverview:
     """Represent an active campaign's children, with the words that count them."""
 
     summary: str
-    children: Sequence[WebCampaignChild]
+    active: Sequence[WebAgentWorkCard]
+    requests: Sequence[RequestStatus]
+    plain: Sequence[CampaignChildStatus]
+    ended: Sequence[WebAgentWorkCard]
 
 
 @dataclass(frozen=True, kw_only=True)

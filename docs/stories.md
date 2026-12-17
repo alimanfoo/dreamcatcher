@@ -342,14 +342,16 @@ campaign by the status that each shows, such as 6 working, 3 waiting and
 opening it. Every count comes from the latest update and the work's own
 records.
 
-The user expands the line to see every sub-issue, each with its
-assignment's card as the Assignments tab shows it and the card of each
-request for an assignment on it that has no open work, or, when it has
-neither, a sub-issue card with the sub-issue's number and title and
-whether it is open or closed. A closed sub-issue's title shows as
-quietly as ended work's, so it never looks like work still to do. The
-cards keep updating, and the sub-issues stay expanded until the user
-folds them.
+The user expands the line to see the sub-issues in the same groups as
+the Assignments tab. Active assignments come first in attention order,
+then requests in take-up order. Sub-issues with neither an assignment
+nor a request show their number, title and whether they are open or
+closed, in the parent's order. Ended assignments come last, most
+recently ended first, folded under their count. A sub-issue with both an
+assignment and a request shows both cards in their respective groups. A
+closed sub-issue's title shows as quietly as ended work's. The cards
+keep updating, and the sub-issues stay expanded until the user folds
+them.
 
 Once the campaign ends, it moves to the ended list with its own card
 alone, and the user goes to GitHub for the history.
@@ -733,17 +735,21 @@ Each kind of work has a section, and within each the cards come in the
 order that deserves attention: anything in fault first, then what is
 working, then what is waiting to start, then what is idle, then what is
 held until something changes on GitHub, then anything the last update
-could not read, and after all of those the labels where nothing has
-started yet.
+could not read.
+
+Requests come after active work. Available requests come first, oldest
+issue first. From the remaining requests, the oldest whose blockers
+among those requests already appear comes next. If none can come next,
+as when requests block each other, the oldest remaining request comes
+next.
 
 Each card says why it is where it is. This pull request is ready for
 review. That campaign's pull request is still a draft, and its lead is
 awaiting feedback or sub-issue changes. This issue has not started
 because another pull request already claims it.
 
-The pull requests the user needs to read are a click away, and ended
-work is folded under a collapsed list, so the page shows only what is
-live.
+The pull requests the user needs to read are a click away. Ended work
+comes last, most recently ended first, folded under its count.
 
 The terminal gives each card a status row, with a count of ended work in
 place of the list. The row gives the work, or the issue and its label,

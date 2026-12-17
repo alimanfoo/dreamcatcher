@@ -535,16 +535,13 @@ def test_each_child_of_an_active_campaign_has_its_assignment_and_requests(state)
     report = read_status_report(state=state, clock=lambda: LOOKED_AT)
     [campaign] = report.list_active_work_statuses(kind=AgentWorkKind.CAMPAIGN)
 
-    child_statuses = report.list_campaign_child_statuses(campaign=campaign)
+    child_statuses = report.describe_campaign_children(campaign=campaign)
 
-    assert [status.child for status in child_statuses] == children
-    assert [
-        None if status.assignment is None else status.assignment.work.identifier
-        for status in child_statuses
-    ] == [assignment, None, None]
-    assert [
-        [request.row.issue for request in status.requests] for status in child_statuses
-    ] == [[], [22], []]
+    assert child_statuses is not None
+    assert [status.work.identifier for status in child_statuses.active] == [assignment]
+    assert [request.row.issue for request in child_statuses.requests] == [22]
+    assert [status.child for status in child_statuses.plain] == [children[2]]
+    assert child_statuses.ended == []
 
 
 def test_a_campaign_summary_counts_its_nested_cards_by_the_words_they_show(state):
@@ -576,7 +573,10 @@ def test_a_campaign_summary_counts_its_nested_cards_by_the_words_they_show(state
     report = read_status_report(state=state, clock=lambda: LOOKED_AT)
     [campaign] = report.list_active_work_statuses(kind=AgentWorkKind.CAMPAIGN)
 
-    assert report.summarise_campaign_children(campaign=campaign) == (
+    child_statuses = report.describe_campaign_children(campaign=campaign)
+
+    assert child_statuses is not None
+    assert child_statuses.summary == (
         "0 of 5 sub-issues closed · 1 waiting, 1 held, 1 unknown, 1 available"
     )
 
@@ -592,10 +592,10 @@ def test_a_campaign_summary_without_nested_cards_gives_githubs_count_alone(state
     report = read_status_report(state=state, clock=lambda: LOOKED_AT)
     [campaign] = report.list_active_work_statuses(kind=AgentWorkKind.CAMPAIGN)
 
-    assert (
-        report.summarise_campaign_children(campaign=campaign)
-        == "1 of 1 sub-issue closed"
-    )
+    child_statuses = report.describe_campaign_children(campaign=campaign)
+
+    assert child_statuses is not None
+    assert child_statuses.summary == "1 of 1 sub-issue closed"
 
 
 @pytest.mark.parametrize(
@@ -627,10 +627,11 @@ def test_a_child_shows_the_newest_local_assignment_at_its_issue(state, recorded)
     report = read_status_report(state=state, clock=lambda: LOOKED_AT)
     [campaign] = report.list_active_work_statuses(kind=AgentWorkKind.CAMPAIGN)
 
-    [child_status] = report.list_campaign_child_statuses(campaign=campaign)
+    child_statuses = report.describe_campaign_children(campaign=campaign)
 
-    assert child_status.assignment is not None
-    assert child_status.assignment.work.identifier == newest
+    assert child_statuses is not None
+    [assignment] = child_statuses.active
+    assert assignment.work.identifier == newest
 
 
 def test_a_campaign_whose_children_are_unknown_has_no_child_statuses(state):
@@ -639,7 +640,18 @@ def test_a_campaign_whose_children_are_unknown_has_no_child_statuses(state):
     report = read_status_report(state=state, clock=lambda: LOOKED_AT)
     [campaign] = report.list_active_work_statuses(kind=AgentWorkKind.CAMPAIGN)
 
-    assert report.list_campaign_child_statuses(campaign=campaign) == []
+    child_statuses = report.describe_campaign_children(campaign=campaign)
+
+    assert child_statuses is not None
+    assert child_statuses.summary == "sub-issues unknown"
+    assert not any(
+        (
+            child_statuses.active,
+            child_statuses.requests,
+            child_statuses.plain,
+            child_statuses.ended,
+        )
+    )
 
 
 def test_an_unreadable_lead_round_input_fails_the_status_naming_the_file(state):

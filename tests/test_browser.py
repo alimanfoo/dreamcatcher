@@ -360,7 +360,7 @@ def expand_campaign(*, page: Page) -> Locator:
     """Show the Campaigns tab, expand the idle campaign's children and return them."""
     page.get_by_role("tab", name="Campaigns").click()
     children = page.locator(f"#{CAMPAIGN_IDENTIFIER}-children")
-    children.locator("summary").click()
+    children.locator(":scope > summary").click()
     expect(children).to_have_attribute("open", "")
     return children
 
@@ -371,6 +371,7 @@ def test_a_closed_sub_issue_has_the_quieter_title_of_an_ended_card(
 ) -> None:
     page.goto(f"{live_web}/?theme={theme}")
     children = expand_campaign(page=page)
+    children.locator(".ended-work > summary").click()
     prefix = f"#{CAMPAIGN_IDENTIFIER}-sub-issue-"
 
     closed_title = read_colour(locator=children.locator(f"{prefix}69 .title"))
@@ -389,10 +390,14 @@ def test_a_refresh_leaves_an_expanded_campaign_open(page: Page, live_web: str) -
     expect(
         children.locator(".agent-work-card, .request-card, .sub-issue-card")
     ).to_have_count(5)
+    ended = children.locator(".ended-work")
+    expect(ended).not_to_have_attribute("open", "")
+    ended.locator("summary").click()
 
     wait_for_refresh(page=page)
 
     expect(children).to_have_attribute("open", "")
+    expect(ended).to_have_attribute("open", "")
     expect(page.locator(f"#{CAMPAIGN_IDENTIFIER} .latest-output")).to_have_count(0)
 
 
@@ -427,7 +432,7 @@ def test_an_expanded_campaign_stays_open_while_its_children_are_unknown(
 
     observe_campaign_children(state=state, children=None)
 
-    expect(children.locator("summary")).to_have_text("sub-issues unknown")
+    expect(children.locator(":scope > summary")).to_have_text("sub-issues unknown")
     expect(entries).to_have_count(0)
     expect(children).to_have_attribute("open", "")
 

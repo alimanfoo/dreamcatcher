@@ -9,6 +9,7 @@ from dreamcatcher.status.findings import IssueFact
 from dreamcatcher.status.report import (
     DOCUMENTATION_URL,
     AgentWorkStatusSection,
+    CampaignChildStatus,
     DaemonStatusFact,
     DreamcatcherDaemonStatus,
     DreamcatcherStatusReport,
@@ -30,6 +31,7 @@ __all__ = [
     "AgentWorkStatus",
     "AgentWorkStatusSection",
     "AgentWorkStatusValue",
+    "CampaignChildStatus",
     "DaemonStatusFact",
     "DreamcatcherDaemonStatus",
     "DreamcatcherStatusReport",
