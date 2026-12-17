@@ -14,6 +14,7 @@ from dreamcatcher.status import (
     AgentWorkStatus,
     DreamcatcherStatusReport,
     RequestStatus,
+    describe_ended_work_count,
     read_status_report,
 )
 from dreamcatcher.tui.shared import (
@@ -27,7 +28,6 @@ from dreamcatcher.tui.shared import (
     render_pull_request,
     render_section,
 )
-from dreamcatcher.words import describe_count
 
 
 def show_status_view(
@@ -107,7 +107,7 @@ def _render_agent_work(
             rows.append(Text(f"{documentation.title}: {documentation.url}"))
     ended = report.list_ended_work_statuses(kind=kind)
     if ended:
-        rows.append(Text(describe_count(number=len(ended), noun=f"ended {kind}")))
+        rows.append(Text(describe_ended_work_count(number=len(ended), kind=kind)))
     return render_section(heading=section.heading, body=Group(*rows))
 
 

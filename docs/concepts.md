@@ -703,9 +703,7 @@ A request with no open work has one of these request statuses:
   work, but must never cause _dreamcatcher_ to create duplicate or
   improperly routed work.
 
-There is no durable issue queue. Requests keep the order in which the
-scheduler listed their issues, oldest first, which is the order in which
-it starts new work.
+There is no durable issue queue.
 
 Replaces: "queued" and "waiting", for an available request; and
 "blocked" and "routing conflict", for a request status.
@@ -723,11 +721,11 @@ been deleted waits for another eligible comment.
 
 Rounds of every kind share the daemon's capacity and the global
 cooldown. Within each kind, open work takes precedence over new work.
-Open work starts in the order of its identifiers, and new work in the
-order of its requests. The kinds take each free agent slot in rotation,
-in the order assignment, campaign, conversation, and a kind with no
-candidate gives up its place to the next. A round that errors during its
-preparation or startup takes no slot.
+Open work starts in the order of its identifiers, and new work starts
+with the oldest issue whose request can start. The kinds take each free
+agent slot in rotation, in the order assignment, campaign, conversation,
+and a kind with no candidate gives up its place to the next. A round
+that errors during its preparation or startup takes no slot.
 
 A failed read from GitHub prevents only the launches that depend on it.
 A failed issue listing starts no new work of any kind. Open work reads

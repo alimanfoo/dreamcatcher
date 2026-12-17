@@ -538,8 +538,6 @@ def fabricate_everything(
             at=PINNED + timedelta(hours=1, minutes=58),
             finished=PINNED + timedelta(hours=1, minutes=58, seconds=45),
             rows=[
-                compose_request_row(issue=50, finding=UNCLAIMED),
-                compose_request_row(issue=51, finding=UNCLAIMED),
                 compose_request_row(
                     issue=52,
                     finding=StartTimeFinding(
@@ -547,6 +545,8 @@ def fabricate_everything(
                         blocking_issues=[IssueReference(number=50)],
                     ),
                 ),
+                compose_request_row(issue=50, finding=UNCLAIMED),
+                compose_request_row(issue=51, finding=UNCLAIMED),
                 compose_request_row(
                     issue=53, label="dream:less", finding=DOUBLE_LABELLED
                 ),

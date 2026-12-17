@@ -20,7 +20,6 @@ from dreamcatcher.web.models import (
     WebAgentWorkControl,
     WebAgentWorkSection,
     WebAgentWorkView,
-    WebCampaignChild,
     WebCampaignChildOverview,
     WebHandResume,
     WebHomeView,
@@ -123,27 +122,21 @@ def _compose_child_overview(
     *, report: DreamcatcherStatusReport, campaign: AgentWorkStatus
 ) -> WebCampaignChildOverview | None:
     """Return an active campaign's child overview; other work has none."""
-    summary = report.summarise_campaign_children(campaign=campaign)
-    if summary is None:
+    children = report.describe_campaign_children(campaign=campaign)
+    if children is None:
         return None
     return WebCampaignChildOverview(
-        summary=summary,
-        children=tuple(
-            WebCampaignChild(
-                issue=child_status.child.issue,
-                title=child_status.child.title,
-                issue_state=child_status.issue_state,
-                is_closed=child_status.child.is_closed,
-                assignment=(
-                    None
-                    if child_status.assignment is None
-                    else _compose_work_card(
-                        status=child_status.assignment, child_overview=None
-                    )
-                ),
-                requests=tuple(child_status.requests),
-            )
-            for child_status in report.list_campaign_child_statuses(campaign=campaign)
+        kind=AgentWorkKind.ASSIGNMENT,
+        summary=children.summary,
+        active=tuple(
+            _compose_work_card(status=status, child_overview=None)
+            for status in children.active
+        ),
+        requests=children.requests,
+        plain=children.plain,
+        ended=tuple(
+            _compose_work_card(status=status, child_overview=None)
+            for status in children.ended
         ),
     )
 

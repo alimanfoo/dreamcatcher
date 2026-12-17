@@ -1,0 +1,17 @@
+{% macro work_list(work, id_prefix="") -%}
+{% for card in work.active -%}
+  {% if card.child_overview is none %}{% include "partials/agent-work-card.html" %}{% else %}{% include "partials/campaign.html" %}{% endif %}
+{% endfor -%}
+{% for request in work.requests -%}
+  {% include "partials/request-card.html" %}
+{% endfor -%}
+{% if caller is defined %}{{ caller() }}{% endif -%}
+{% if work.ended -%}
+  <details class="ended-work">
+    <summary>{{ work.ended_summary }}</summary>
+    {%- for card in work.ended %}
+      {% include "partials/agent-work-card.html" %}
+    {%- endfor %}
+  </details>
+{% endif -%}
+{% endmacro %}

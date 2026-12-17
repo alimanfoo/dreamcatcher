@@ -555,6 +555,13 @@ tick writes that record only as it finishes, after it has started work.
 So status also asks each work record whether it answers a request,
 through `AgentWork.answers_request`, which the tick uses too.
 
+`DreamcatcherStatusReport.list_request_statuses` decides the take-up
+order for the home tabs, campaign sub-issues and terminal status. It
+uses the tick's issue order and the local blocker references in each
+`StartTimeFinding`. Available requests come first. Each remaining
+request follows any listed blockers still to be placed, with the oldest
+remaining request breaking a cycle.
+
 Status construction may read:
 
 - agent work and round records;
@@ -644,8 +651,14 @@ block stays in place, holding only its count while the sub-issues are
 unknown or there are none, so a refresh keeps it open through a failed
 observation. Each card in that block takes the campaign's identifier as
 a prefix to its HTML identifier, so it differs from the same card on the
-Assignments tab. A request card's identifier holds its label
-percent-encoded, so two distinct labels on one issue never share one.
+Assignments tab. The work list partial renders both the tabs and each
+campaign's sub-issues: active work in attention order, requests in
+take-up order, and ended work folded with the most recently ended first.
+Each fold names the kind of work with the same count wording as terminal
+status. The campaign list adds sub-issues that have no assignment or
+request between requests and ended work, in the parent's order. A
+request card's identifier holds its label percent-encoded, so two
+distinct labels on one issue never share one.
 
 `AgentWorkStatus` is one summary status from the concepts page, derived
 in one chain for every kind of agent work. `RequestStatus` gives a

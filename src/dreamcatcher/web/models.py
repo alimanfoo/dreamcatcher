@@ -8,11 +8,13 @@ from dreamcatcher.harness_adapters import AgentWorkKind
 from dreamcatcher.status import (
     AgentRoundTrigger,
     AgentWorkStatusValue,
+    CampaignChildStatus,
     DreamcatcherDaemonStatus,
     IssueFact,
     RequestStatus,
     SectionGuidance,
     StatusFact,
+    describe_ended_work_count,
 )
 
 
@@ -46,27 +48,26 @@ class WebAgentWorkCard:
 
 
 @dataclass(frozen=True, kw_only=True)
-class WebCampaignChild:
-    """Represent one child in its campaign's overview.
+class WebAgentWorkList:
+    """Hold the groups of cards for one kind of agent work."""
 
-    The child shows its assignment's card and its requests' cards, or its issue
-    and the issue's state alone when it has neither.
-    """
-
-    issue: int
-    title: str
-    issue_state: str
-    is_closed: bool
-    assignment: WebAgentWorkCard | None
+    kind: AgentWorkKind
+    active: Sequence[WebAgentWorkCard]
     requests: Sequence[RequestStatus]
+    ended: Sequence[WebAgentWorkCard]
+
+    @property
+    def ended_summary(self) -> str:
+        """The count and kind of the ended cards."""
+        return describe_ended_work_count(number=len(self.ended), kind=self.kind)
 
 
 @dataclass(frozen=True, kw_only=True)
-class WebCampaignChildOverview:
+class WebCampaignChildOverview(WebAgentWorkList):
     """Represent an active campaign's children, with the words that count them."""
 
     summary: str
-    children: Sequence[WebCampaignChild]
+    plain: Sequence[CampaignChildStatus]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -173,19 +174,11 @@ class WebAgentWorkView:
 
 
 @dataclass(frozen=True, kw_only=True)
-class WebAgentWorkSection:
-    """Represent one kind of agent work as a section of the home page.
+class WebAgentWorkSection(WebAgentWorkList):
+    """Represent one kind of agent work as a section of the home page."""
 
-    The section lists the active work, then the requests with no open work,
-    then the guidance, then the ended work.
-    """
-
-    kind: AgentWorkKind
     heading: str
     guidance: SectionGuidance | None
-    active: Sequence[WebAgentWorkCard]
-    requests: Sequence[RequestStatus]
-    ended: Sequence[WebAgentWorkCard]
 
 
 @dataclass(frozen=True, kw_only=True)

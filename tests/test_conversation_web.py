@@ -808,8 +808,8 @@ def test_home_lists_conversations_in_attention_order_before_requests(tmp_path):
     assert (
         page.index('id="GH11-20260819-184158-conversation"')
         < page.index('id="GH8-20260819-184158-conversation"')
-        < page.index('id="request-9-dream%3Aconversation"')
         < page.index('id="request-10-dream%3Aconversation"')
+        < page.index('id="request-9-dream%3Aconversation"')
         < page.index('id="request-12-dream%3Aconversation"')
     )
     assert "status-working" in page
@@ -832,7 +832,7 @@ def test_home_collapses_an_ended_conversation_and_shows_it_ended_once(tmp_path):
 
     conversations = page[page.index('id="conversation-panel"') :]
     ended = conversations[conversations.index('<details class="ended-work">') :]
-    assert "<summary>1 ended</summary>" in ended
+    assert "<summary>1 ended conversation</summary>" in ended
     assert 'id="GH8-20260819-184158-conversation"' in ended
     card = ended[: ended.index("</article>")]
     assert '<span class="issue-state">closed</span>' in card

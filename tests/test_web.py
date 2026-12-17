@@ -85,6 +85,7 @@ from dreamcatcher.scheduler.models import (
     IssueReference,
     RequestConsumedFinding,
     SchedulerRecord,
+    StartTimeFinding,
 )
 from dreamcatcher.state import StateDirectory
 from dreamcatcher.status import AgentWorkStatusValue
@@ -398,6 +399,48 @@ def test_a_card_that_appears_within_a_campaign_too_has_an_identifier_for_each(
         "GH60-20260819-184158-campaign-GH64-20260819-184158-assignment" in identifiers
     )
     assert len(identifiers) == len(set(identifiers))
+
+
+def test_campaign_sub_issues_share_the_tab_order(tmp_path):
+    state = StateDirectory(root=tmp_path)
+    campaign, *rows = fabricate_campaigns(state=state)
+    fabricate_everything(
+        state=state,
+        other_rows=[
+            campaign,
+            compose_request_row(
+                issue=63,
+                finding=StartTimeFinding(
+                    linked_pull_requests=[], blocking_issues=[IssueReference(number=66)]
+                ),
+            ),
+            compose_request_row(
+                issue=66,
+                finding=StartTimeFinding(linked_pull_requests=[61], blocking_issues=[]),
+            ),
+            *rows,
+        ],
+    )
+
+    page = render_home(state=state)
+    prefix = 'id="GH60-20260819-184158-campaign-'
+    assert (
+        page.index(f"{prefix}GH64-20260819-184158-assignment")
+        < page.index(f"{prefix}request-65-")
+        < page.index(f"{prefix}request-66-")
+        < page.index(f"{prefix}request-63-")
+        < page.index(f"{prefix}sub-issue-69")
+    )
+    ended = page.index(
+        '<details class="ended-work">', page.index(f"{prefix}sub-issue-69")
+    )
+    assert (
+        ended
+        < page.index("<summary>1 ended assignment</summary>", ended)
+        < page.index(f"{prefix}GH63-20260819-184158-assignment")
+        < page.index("</details>", ended)
+    )
+    assert "<summary>1 ended campaign</summary>" in page
 
 
 def test_requests_whose_labels_differ_only_in_spacing_have_their_own_identifiers(
@@ -1136,7 +1179,7 @@ def test_ended_assignments_are_ordered_by_when_they_ended(tmp_path):
         "Assign an issue to yourself and label it with "
         "dream:smith to create an assignment." in page
     )
-    assert "3 ended</summary>" in page
+    assert "<summary>3 ended assignments</summary>" in page
     assert page.index('id="GH20-') < page.index('id="GH30-') < page.index('id="GH10-')
 
 
