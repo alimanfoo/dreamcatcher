@@ -8,7 +8,7 @@
 {% if caller is defined %}{{ caller() }}{% endif -%}
 {% if work.ended -%}
   <details class="ended-work">
-    <summary>{{ work.ended|length }} ended</summary>
+    <summary>{{ work.ended_summary }}</summary>
     {%- for card in work.ended %}
       {% include "partials/agent-work-card.html" %}
     {%- endfor %}

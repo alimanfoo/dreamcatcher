@@ -654,10 +654,11 @@ a prefix to its HTML identifier, so it differs from the same card on the
 Assignments tab. The work list partial renders both the tabs and each
 campaign's sub-issues: active work in attention order, requests in
 take-up order, and ended work folded with the most recently ended first.
-The campaign list adds sub-issues that have no assignment or request
-between requests and ended work, in the parent's order. A request card's
-identifier holds its label percent-encoded, so two distinct labels on
-one issue never share one.
+Each fold names the kind of work with the same count wording as terminal
+status. The campaign list adds sub-issues that have no assignment or
+request between requests and ended work, in the parent's order. A
+request card's identifier holds its label percent-encoded, so two
+distinct labels on one issue never share one.
 
 `AgentWorkStatus` is one summary status from the concepts page, derived
 in one chain for every kind of agent work. `RequestStatus` gives a

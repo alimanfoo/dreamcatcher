@@ -347,11 +347,11 @@ the Assignments tab. Active assignments come first in attention order,
 then requests in take-up order. Sub-issues with neither an assignment
 nor a request show their number, title and whether they are open or
 closed, in the parent's order. Ended assignments come last, most
-recently ended first, folded under their count. A sub-issue with both an
-assignment and a request shows both cards in their respective groups. A
-closed sub-issue's title shows as quietly as ended work's. The cards
-keep updating, and the sub-issues stay expanded until the user folds
-them.
+recently ended first, folded under a count such as "1 ended assignment".
+A sub-issue with both an assignment and a request shows both cards in
+their respective groups. A closed sub-issue's title shows as quietly as
+ended work's. The cards keep updating, and the sub-issues stay expanded
+until the user folds them.
 
 Once the campaign ends, it moves to the ended list with its own card
 alone, and the user goes to GitHub for the history.
@@ -749,7 +749,8 @@ awaiting feedback or sub-issue changes. This issue has not started
 because another pull request already claims it.
 
 The pull requests the user needs to read are a click away. Ended work
-comes last, most recently ended first, folded under its count.
+comes last, most recently ended first, folded under a count that names
+its kind, such as "1 ended campaign".
 
 The terminal gives each card a status row, with a count of ended work in
 place of the list. The row gives the work, or the issue and its label,

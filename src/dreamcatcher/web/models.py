@@ -14,6 +14,7 @@ from dreamcatcher.status import (
     RequestStatus,
     SectionGuidance,
     StatusFact,
+    describe_ended_work_count,
 )
 
 
@@ -47,14 +48,26 @@ class WebAgentWorkCard:
 
 
 @dataclass(frozen=True, kw_only=True)
-class WebCampaignChildOverview:
+class WebAgentWorkList:
+    """Hold the groups of cards for one kind of agent work."""
+
+    kind: AgentWorkKind
+    active: Sequence[WebAgentWorkCard]
+    requests: Sequence[RequestStatus]
+    ended: Sequence[WebAgentWorkCard]
+
+    @property
+    def ended_summary(self) -> str:
+        """The count and kind of the ended cards."""
+        return describe_ended_work_count(number=len(self.ended), kind=self.kind)
+
+
+@dataclass(frozen=True, kw_only=True)
+class WebCampaignChildOverview(WebAgentWorkList):
     """Represent an active campaign's children, with the words that count them."""
 
     summary: str
-    active: Sequence[WebAgentWorkCard]
-    requests: Sequence[RequestStatus]
     plain: Sequence[CampaignChildStatus]
-    ended: Sequence[WebAgentWorkCard]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -161,19 +174,11 @@ class WebAgentWorkView:
 
 
 @dataclass(frozen=True, kw_only=True)
-class WebAgentWorkSection:
-    """Represent one kind of agent work as a section of the home page.
+class WebAgentWorkSection(WebAgentWorkList):
+    """Represent one kind of agent work as a section of the home page."""
 
-    The section lists the active work, then the requests with no open work,
-    then the guidance, then the ended work.
-    """
-
-    kind: AgentWorkKind
     heading: str
     guidance: SectionGuidance | None
-    active: Sequence[WebAgentWorkCard]
-    requests: Sequence[RequestStatus]
-    ended: Sequence[WebAgentWorkCard]
 
 
 @dataclass(frozen=True, kw_only=True)

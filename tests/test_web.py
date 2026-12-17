@@ -436,10 +436,11 @@ def test_campaign_sub_issues_share_the_tab_order(tmp_path):
     )
     assert (
         ended
-        < page.index("<summary>1 ended</summary>", ended)
+        < page.index("<summary>1 ended assignment</summary>", ended)
         < page.index(f"{prefix}GH63-20260819-184158-assignment")
         < page.index("</details>", ended)
     )
+    assert "<summary>1 ended campaign</summary>" in page
 
 
 def test_requests_whose_labels_differ_only_in_spacing_have_their_own_identifiers(
@@ -1178,7 +1179,7 @@ def test_ended_assignments_are_ordered_by_when_they_ended(tmp_path):
         "Assign an issue to yourself and label it with "
         "dream:smith to create an assignment." in page
     )
-    assert "3 ended</summary>" in page
+    assert "<summary>3 ended assignments</summary>" in page
     assert page.index('id="GH20-') < page.index('id="GH30-') < page.index('id="GH10-')
 
 

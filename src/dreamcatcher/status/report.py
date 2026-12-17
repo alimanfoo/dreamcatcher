@@ -39,7 +39,7 @@ from dreamcatcher.status.requests import (
     RequestStatusValue,
     describe_request,
 )
-from dreamcatcher.words import describe_span
+from dreamcatcher.words import describe_count, describe_span
 
 # The address of the documentation site, which the views link to.
 DOCUMENTATION_URL = "https://alimanfoo.github.io/dreamcatcher/"
@@ -447,6 +447,11 @@ def _summarise_campaign_children(
         if counts[word]
     ]
     return f"{closed_summary} · {', '.join(words)}" if words else closed_summary
+
+
+def describe_ended_work_count(*, number: int, kind: AgentWorkKind) -> str:
+    """Count ended work by kind in the words used by both status views."""
+    return describe_count(number=number, noun=f"ended {kind}")
 
 
 def _collect_local_blockers(*, row: RequestRow) -> set[int]:

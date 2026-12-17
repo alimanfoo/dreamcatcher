@@ -126,6 +126,7 @@ def _compose_child_overview(
     if children is None:
         return None
     return WebCampaignChildOverview(
+        kind=AgentWorkKind.ASSIGNMENT,
         summary=children.summary,
         active=tuple(
             _compose_work_card(status=status, child_overview=None)
