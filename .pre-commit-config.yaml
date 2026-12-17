@@ -33,7 +33,7 @@ repos:
         exclude: *verbatim-paths
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: c01a1853c19b175aee6a09f24e2ad9b748c485ad # frozen: v0.24.1
+    rev: d4df4cec471ce155946474590d7b95920f623ccb # frozen: v0.24.2
     hooks:
       - id: markdownlint-cli2
         exclude: *verbatim-paths
@@ -51,7 +51,7 @@ repos:
   # actionlint checks that a workflow is well formed, and zizmor checks that it
   # is secure. Its online audits need a token, so it runs offline.
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: 06a39750ec31860bb44f2acf67182c40016cd1e7 # frozen: v1.32.0
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # frozen: v1.33.1
     hooks:
       - id: zizmor
         args: [--offline]
