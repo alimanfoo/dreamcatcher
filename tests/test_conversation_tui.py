@@ -486,8 +486,8 @@ def test_conversations_are_listed_in_attention_order_before_requests(tmp_path):
     assert (
         shown.index("GH11")
         < shown.index("GH8")
-        < shown.index("GH9")
         < shown.index("GH10")
+        < shown.index("GH9")
         < shown.index("GH12")
     )
     assert "working" in shown

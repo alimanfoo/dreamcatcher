@@ -1392,9 +1392,72 @@ def test_requests_keep_the_order_the_tick_saw_them_in(state):
         ),
     )
 
-    requests = read_report(state=state).request_statuses
+    requests = read_report(state=state).list_request_statuses(
+        kind=AgentWorkKind.ASSIGNMENT
+    )
 
     assert [request.row.issue for request in requests] == [21, 20]
+
+
+def test_requests_follow_take_up_order(state):
+    write_tick_rows(
+        state=state,
+        rows=[
+            compose_request_row(
+                issue=20,
+                finding=StartTimeFinding(
+                    linked_pull_requests=[],
+                    blocking_issues=[
+                        IssueReference(number=23),
+                        IssueReference(number=24, repository="another/repository"),
+                        IssueReference(number=99),
+                    ],
+                ),
+            ),
+            compose_request_row(issue=21, finding=ReadFailureFinding(reason="offline")),
+            compose_request_row(issue=22, finding=UNCLAIMED),
+            compose_request_row(
+                issue=23,
+                finding=StartTimeFinding(linked_pull_requests=[40], blocking_issues=[]),
+            ),
+            compose_request_row(
+                issue=24,
+                finding=StartTimeFinding(
+                    linked_pull_requests=[], blocking_issues=[IssueReference(number=20)]
+                ),
+            ),
+            compose_request_row(
+                issue=25,
+                finding=StartTimeFinding(
+                    linked_pull_requests=[], blocking_issues=[IssueReference(number=26)]
+                ),
+            ),
+            compose_request_row(
+                issue=26,
+                finding=StartTimeFinding(
+                    linked_pull_requests=[], blocking_issues=[IssueReference(number=25)]
+                ),
+            ),
+            compose_request_row(issue=27, finding=UNCLAIMED),
+            compose_request_row(issue=28, finding=ReadFailureFinding(reason="offline")),
+        ],
+    )
+
+    requests = read_report(state=state).list_request_statuses(
+        kind=AgentWorkKind.ASSIGNMENT
+    )
+
+    assert [request.row.issue for request in requests] == [
+        22,
+        27,
+        21,
+        23,
+        20,
+        24,
+        28,
+        25,
+        26,
+    ]
 
 
 def test_assignments_are_ordered_by_issue_with_the_newest_at_an_issue_first(state):

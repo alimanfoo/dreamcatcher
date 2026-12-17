@@ -19,7 +19,12 @@ from dreamcatcher.documents import read_json_if_exists, read_text
 from dreamcatcher.harness_adapters import AgentWorkKind
 from dreamcatcher.lock import is_daemon_lock_held
 from dreamcatcher.scheduler.faults import read_scheduler_record
-from dreamcatcher.scheduler.models import GlobalCooldown, RequestRow, SchedulerRecord
+from dreamcatcher.scheduler.models import (
+    GlobalCooldown,
+    RequestRow,
+    SchedulerRecord,
+    StartTimeFinding,
+)
 from dreamcatcher.state import StateDirectory
 from dreamcatcher.status.agent_work import (
     AGENT_WORK_ENDING_WORDS,
@@ -286,10 +291,9 @@ class DreamcatcherStatusReport:
         or says how to route the kind when it routes none.
         """
         run = self.daemon.run
-        is_active = bool(
-            self.list_request_statuses(kind=kind)
-            or any(status.is_active for status in self._list_work_statuses(kind=kind))
-        )
+        is_active = any(
+            status.row.kind is kind for status in self.request_statuses
+        ) or any(status.is_active for status in self._list_work_statuses(kind=kind))
         return AgentWorkStatusSection(
             heading=f"{kind}s",
             guidance=(
@@ -302,8 +306,38 @@ class DreamcatcherStatusReport:
         )
 
     def list_request_statuses(self, *, kind: AgentWorkKind) -> list[RequestStatus]:
-        """Return the requests of one kind with no open work, in the tick's order."""
-        return [status for status in self.request_statuses if status.row.kind is kind]
+        """Return requests of one kind in take-up order.
+
+        Available requests come first in the tick's oldest-first issue order.
+        Then take the oldest request whose listed blockers have all been
+        placed, falling back to the oldest remaining request in a cycle.
+        """
+        requests = [
+            status for status in self.request_statuses if status.row.kind is kind
+        ]
+        ordered = [
+            status
+            for status in requests
+            if status.value is RequestStatusValue.AVAILABLE
+        ]
+        remaining = [
+            (status, _collect_local_blockers(row=status.row))
+            for status in requests
+            if status.value is not RequestStatusValue.AVAILABLE
+        ]
+        while remaining:
+            issues = {status.row.issue for status, _ in remaining}
+            index = next(
+                (
+                    index
+                    for index, (_, blockers) in enumerate(remaining)
+                    if blockers.isdisjoint(issues)
+                ),
+                0,
+            )
+            status, _ = remaining.pop(index)
+            ordered.append(status)
+        return ordered
 
     def list_active_work_statuses(
         self, *, kind: AgentWorkKind
@@ -395,6 +429,15 @@ class DreamcatcherStatusReport:
         return [
             status for status in self.work_statuses if status.work.record.kind is kind
         ]
+
+
+def _collect_local_blockers(*, row: RequestRow) -> set[int]:
+    finding = row.finding
+    if not isinstance(finding, StartTimeFinding):
+        return set()
+    return {
+        issue.number for issue in finding.blocking_issues if issue.repository is None
+    }
 
 
 def _compose_section_guidance(
