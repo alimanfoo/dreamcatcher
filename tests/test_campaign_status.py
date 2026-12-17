@@ -540,7 +540,7 @@ def test_each_child_of_an_active_campaign_has_its_assignment_and_requests(state)
     assert child_statuses is not None
     assert [status.work.identifier for status in child_statuses.active] == [assignment]
     assert [request.row.issue for request in child_statuses.requests] == [22]
-    assert [status.child for status in child_statuses.plain] == [children[2]]
+    assert [status.child for status in child_statuses.unrequested] == [children[2]]
     assert child_statuses.ended == []
 
 
@@ -648,7 +648,7 @@ def test_a_campaign_whose_children_are_unknown_has_no_child_statuses(state):
         (
             child_statuses.active,
             child_statuses.requests,
-            child_statuses.plain,
+            child_statuses.unrequested,
             child_statuses.ended,
         )
     )

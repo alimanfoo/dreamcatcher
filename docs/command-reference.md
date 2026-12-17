@@ -226,7 +226,7 @@ dreamcatcher status
 
 Show the repository and daemon facts, assignments, campaigns and issue
 conversations, and each dispatch label that no open work answers, in
-dispatch order, with why no work has started. Each row gives one card:
+take-up order, with why no work has started. Each row gives one card:
 the work, or the issue and its label, then the status, then GitHub's
 state of what the card stands for, and then a semicolon and the detail,
 as in `PR #52 ready; 1 new post to answer` or

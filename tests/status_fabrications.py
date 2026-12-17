@@ -252,8 +252,8 @@ def _compose_campaign_child(
 
 
 # The children of the idle campaign's parent: one closed, whose assignment
-# completed, one whose assignment is working, one whose request waits for an
-# agent slot, and one that nothing has asked to be implemented.
+# completed, one whose assignment is working, one whose request is available,
+# and one that nothing has asked to be implemented.
 CAMPAIGN_CHILDREN = [
     _compose_campaign_child(
         issue=63,
@@ -272,7 +272,7 @@ CAMPAIGN_CHILDREN = [
 def _fabricate_campaign_children(*, state: StateDirectory) -> list[RequestRow]:
     """Write the assignments of the idle campaign's children, and return their rows.
 
-    The rows are those of the working assignment and of the waiting request.
+    The rows are those of the working assignment and of the available request.
     """
     write_assignment_with_rounds(
         state=state,

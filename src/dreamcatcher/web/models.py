@@ -8,12 +8,12 @@ from dreamcatcher.harness_adapters import AgentWorkKind
 from dreamcatcher.status import (
     AgentRoundTrigger,
     AgentWorkStatusValue,
-    CampaignChildStatus,
     DreamcatcherDaemonStatus,
     IssueFact,
     RequestStatus,
     SectionGuidance,
     StatusFact,
+    UnrequestedSubIssue,
     describe_ended_work_count,
 )
 
@@ -67,7 +67,7 @@ class WebCampaignChildOverview(WebAgentWorkList):
     """Represent an active campaign's children, with the words that count them."""
 
     summary: str
-    plain: Sequence[CampaignChildStatus]
+    unrequested: Sequence[UnrequestedSubIssue]
 
 
 @dataclass(frozen=True, kw_only=True)

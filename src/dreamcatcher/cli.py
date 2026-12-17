@@ -198,7 +198,7 @@ def _build_cli_parser() -> argparse.ArgumentParser:
         description=(
             "Show instance and daemon facts, each assignment, campaign and "
             "conversation, and each dispatch label that no open work answers, in "
-            "dispatch order, with why no work has started. It "
+            "take-up order, with why no work has started. It "
             "refreshes automatically "
             "until you interrupt it. "
             + _HELP_WHEN_A_VIEW_TAKES_THE_SCREEN

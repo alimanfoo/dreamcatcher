@@ -133,7 +133,7 @@ def _compose_child_overview(
             for status in children.active
         ),
         requests=children.requests,
-        plain=children.plain,
+        unrequested=children.unrequested,
         ended=tuple(
             _compose_work_card(status=status, child_overview=None)
             for status in children.ended
