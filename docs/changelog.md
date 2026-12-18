@@ -29,6 +29,8 @@ the change.
 
 ## Unreleased
 
+## [v11.2.0](https://github.com/alimanfoo/dreamcatcher/releases/tag/v11.2.0) — 2026-12-18
+
 ### Changed
 
 - `dreamcatcher init` installs dream from the
