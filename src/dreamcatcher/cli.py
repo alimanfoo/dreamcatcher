@@ -88,9 +88,9 @@ def _build_cli_parser() -> argparse.ArgumentParser:
             "signed in with push access, that Git can commit and that the default "
             "branch can be fetched. It writes a default dreamcatcher.toml when "
             "there is none, checks that each harness the file uses is signed in, "
-            "installs the dream plugin for each of those harnesses at user scope, "
-            "and "
-            "creates the labels the file names. It never commits or pushes. "
+            "installs the dream and scena plugins for each of those harnesses at "
+            "user scope, and creates the labels the file names. It never commits "
+            "or pushes. "
             "Running it again repeats the checks and leaves alone what is "
             "already in place."
         ),

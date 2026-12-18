@@ -1,7 +1,7 @@
 """Run Codex, and read what it streams back."""
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Annotated, ClassVar
 
@@ -115,12 +115,12 @@ class _CodexHarnessAdapter(HarnessAdapter):
     sign_in_check_arguments: ClassVar[tuple[str, ...]] = ("login", "status")
 
     def build_plugin_installation(
-        self, *, marketplace: str, plugin: str
+        self, *, marketplace: str, plugins: Sequence[str]
     ) -> list[list[str]]:
-        """Return how to install the plugin for the user."""
+        """Return how to install the plugins for the user."""
         return [
             ["plugin", "marketplace", "add", marketplace],
-            ["plugin", "add", plugin],
+            *(["plugin", "add", plugin] for plugin in plugins),
         ]
 
     def build_new_session_round(

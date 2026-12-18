@@ -29,6 +29,18 @@ the change.
 
 ## Unreleased
 
+### Changed
+
+- `dreamcatcher init` installs dream from the
+  [`alimanfoo` marketplace](https://github.com/alimanfoo/marketplace),
+  as `dream@alimanfoo` in place of `dream@dream`, and installs
+  `scena@alimanfoo` with it, because some of dream's skills play Scena
+  prompts. If an earlier `init` installed `dream@dream`, remove the old
+  marketplace first, as
+  [Moving from the old marketplaces](https://github.com/alimanfoo/marketplace#moving-from-the-old-marketplaces)
+  says, so that you never have two copies of dream.
+  ([#995](https://github.com/alimanfoo/dreamcatcher/pull/995))
+
 ## [v11.1.0](https://github.com/alimanfoo/dreamcatcher/releases/tag/v11.1.0) — 2026-12-17
 
 ### Changed

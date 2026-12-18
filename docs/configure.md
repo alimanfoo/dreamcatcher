@@ -12,9 +12,9 @@ running daemon after changing it.
 
 [`dreamcatcher init`](command-reference.md#init) writes a starting file
 with routes for the `dream` plugin's skills, when the checkout has none.
-Edit that file, or write your own. `init` installs the `dream` plugin
-for each harness the file uses, even when its prompts invoke other
-skills.
+Edit that file, or write your own. `init` installs the `dream` and
+`scena` plugins for each harness the file uses, even when its prompts
+invoke other skills.
 
 ## Start with distinct labels
 

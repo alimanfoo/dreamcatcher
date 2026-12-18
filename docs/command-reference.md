@@ -95,7 +95,10 @@ command takes these steps in order, and prints what it finds as it goes:
    is never changed.
 6. For each harness that `dreamcatcher.toml` uses, check that it is
    signed in, then install the
-   [`dream` plugin](https://alimanfoo.github.io/dream/) for the user.
+   [`dream`](https://alimanfoo.github.io/dream/) and
+   [`scena`](https://alimanfoo.github.io/scena/) plugins for the user,
+   from the
+   [`alimanfoo` marketplace](https://github.com/alimanfoo/marketplace).
 7. Create each label in `dreamcatcher.toml` that the repository lacks,
    matching names case-insensitively. Existing labels are not changed.
 8. Print the next steps, including the commands that commit and push
@@ -107,7 +110,7 @@ It also refuses when `dreamcatcher.toml` uses a harness that is not on
 `PATH`. Every step leaves alone what is already in place, so running the
 command again is safe, and repeats the checks.
 
-Installing the plugin changes the user's own Claude Code or Codex
+Installing the plugins changes the user's own Claude Code or Codex
 settings, not the repository. The command never commits or pushes.
 
 ## `run`

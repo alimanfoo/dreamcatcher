@@ -28,9 +28,10 @@ from dreamcatcher.github import (
 from dreamcatcher.harness_adapters import AgentWorkKind
 from dreamcatcher.harnesses import HARNESS_ADAPTERS, require_harnesses_on_path
 
-# The plugin whose skills the default configuration's prompts invoke.
-_DREAM_MARKETPLACE = "alimanfoo/dream"
-_DREAM_PLUGIN = "dream@dream"
+# The plugins that the default configuration's prompts need: dream, whose skills
+# they invoke, and scena, whose prompts some of dream's skills play.
+_MARKETPLACE = "alimanfoo/marketplace"
+_PLUGINS = ("dream@alimanfoo", "scena@alimanfoo")
 
 # The description of each kind's labels, as init creates them on GitHub.
 _LABEL_DESCRIPTIONS = {
@@ -46,7 +47,7 @@ def set_up_repository(*, root: Path) -> None:
     Each step prints a line once it is done, and the first step that fails
     raises ReportableError, so the lines show how far the setup got. Every step
     leaves alone what is already in place, so a second setup is safe. The setup
-    installs the dream plugin for the user, outside the repository, and never
+    installs the dream and scena plugins for the user, outside the repository, and never
     commits or pushes.
     """
     require_main_checkout(root=root)
@@ -118,7 +119,7 @@ def _require_installed_harnesses() -> set[AgentHarness]:
 
 
 def _set_up_harness(*, harness: AgentHarness) -> None:
-    """Refuse a harness that is signed out, then install the dream plugin for it."""
+    """Refuse a harness that is signed out, then install the plugins for it."""
     adapter = HARNESS_ADAPTERS[harness]
     try:
         run_command(program=adapter.program, arguments=adapter.sign_in_check_arguments)
@@ -128,11 +129,12 @@ def _set_up_harness(*, harness: AgentHarness) -> None:
             f"because {error}"
         ) from error
     for arguments in adapter.build_plugin_installation(
-        marketplace=_DREAM_MARKETPLACE, plugin=_DREAM_PLUGIN
+        marketplace=_MARKETPLACE, plugins=_PLUGINS
     ):
         run_command(program=adapter.program, arguments=arguments)
     _print_line(
-        line=f"{adapter.program} is signed in, and has the dream plugin installed."
+        line=f"{adapter.program} is signed in, and has the dream and scena plugins "
+        "installed."
     )
 
 

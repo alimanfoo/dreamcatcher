@@ -1,5 +1,6 @@
 import json
 import sys
+from collections.abc import Sequence
 from contextlib import suppress
 from datetime import datetime
 from functools import partial
@@ -148,7 +149,7 @@ class Unrenderable(HarnessAdapter):
     sign_in_check_arguments = ()
 
     def build_plugin_installation(
-        self, *, marketplace: str, plugin: str
+        self, *, marketplace: str, plugins: Sequence[str]
     ) -> list[list[str]]:
         return []
 

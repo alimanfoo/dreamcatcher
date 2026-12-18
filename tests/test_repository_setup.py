@@ -93,13 +93,15 @@ def test_a_fresh_checkout_is_set_up_for_both_harnesses(
     assert config.routed_harnesses == set(AgentHarness)
     assert [call.arguments for call in harnesses["claude"].calls] == [
         ["auth", "status"],
-        ["plugin", "marketplace", "add", "alimanfoo/dream"],
-        ["plugin", "install", "dream@dream", "--scope", "user"],
+        ["plugin", "marketplace", "add", "alimanfoo/marketplace"],
+        ["plugin", "install", "dream@alimanfoo", "--scope", "user"],
+        ["plugin", "install", "scena@alimanfoo", "--scope", "user"],
     ]
     assert [call.arguments for call in harnesses["codex"].calls] == [
         ["login", "status"],
-        ["plugin", "marketplace", "add", "alimanfoo/dream"],
-        ["plugin", "add", "dream@dream"],
+        ["plugin", "marketplace", "add", "alimanfoo/marketplace"],
+        ["plugin", "add", "dream@alimanfoo"],
+        ["plugin", "add", "scena@alimanfoo"],
     ]
     output = capsys.readouterr().out
     assert f"gh is signed in as {POSTED_BY}, who can push to {REPOSITORY}." in output
@@ -172,7 +174,7 @@ def test_a_second_setup_leaves_the_configuration_and_labels_alone(
     assert (checkout / DREAMCATCHER_CONFIG_NAME).read_text(
         encoding="utf-8"
     ) == SMITH_CLAUDE
-    assert ["plugin", "install", "dream@dream", "--scope", "user"] in [
+    assert ["plugin", "install", "dream@alimanfoo", "--scope", "user"] in [
         call.arguments for call in harnesses["claude"].calls
     ]
     assert not [call for call in gh.calls if call.arguments[0] == "label"]

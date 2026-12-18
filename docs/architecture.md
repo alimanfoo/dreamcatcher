@@ -69,8 +69,8 @@ checkout, the GitHub repository and account, push access, a Git identity
 and a fetchable default branch. It writes the default configuration when
 the checkout has none. For each harness that the configuration routes
 work to, it checks that the harness is installed and signed in, and
-installs the dream plugin. Then it creates every route label that the
-repository lacks.
+installs the dream and scena plugins. Then it creates every route label
+that the repository lacks.
 
 The daemon and setup share the checks they both make, because both call
 the main-checkout check in `git.py`, the repository and account check in
@@ -532,8 +532,8 @@ harness adapter knows:
   config it takes;
 - how to find the harness session identifier in output;
 - how to parse the harness's event stream; and
-- how to check that its harness is signed in, and how to install a
-  plugin for the user.
+- how to check that its harness is signed in, and how to install plugins
+  for the user.
 
 An adapter does not know about issues, pull requests, dispatch routes,
 assignment status, scheduling priorities, or status reports. It receives
