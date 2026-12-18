@@ -14,26 +14,26 @@ the pass over open issues ran beside this measurement.
 
 ## Results
 
-| Criterion                  | Measured                                                                  | Status | Issue |
-| -------------------------- | ------------------------------------------------------------------------- | ------ | ----- |
-| Cohesive modules           | 0 reviewed modules without one nameable responsibility                    | met    |       |
-| Focused functions          | 0 reviewed functions without one nameable job                             | met    |       |
-| No unused exports          | 30 public definitions without a direct named importer, unchanged          | met    |       |
-| One way                    | Both harness adapters install a list of plugins the same way              | met    |       |
-| No suppressions            | 0 `noqa`, 0 `type: ignore`, 3 platform pragmas                            | met    |       |
-| True names                 | 0 names that misdescribe what they hold                                   | met    |       |
-| One vocabulary             | 0 undefined terms and 0 replaced-word uses found                          | met    |       |
-| True documents             | Every page that says what `init` installs names both plugins              | met    |       |
-| Docs by purpose            | Tutorials, task guides, references and explanations remain separate       | met    |       |
-| Versioned contract         | State format 10 and contract version 2, both unchanged                    | met    |       |
-| Machine-checked rules      | The 11 import-linter contracts remain; every hook passes                  | met    |       |
-| Fast readable tests        | 44.06 seconds, 1,595 tests passed, 100% statement and branch coverage     | met    |       |
-| Current tracker            | 10 open issues read; none rewritten, none closed                          | met    |       |
-| Reviewed changes           | 1 of 1 non-Dependabot pull requests answers every definition-of-done item | met    |       |
-| Rules not cases            | 12 ledger entries, none added                                             | met    |       |
-| Invariants by construction | 72 nullable class fields                                                  | met    |       |
-| Few concepts               | No concept added                                                          | met    |       |
-| Symmetry                   | Claude Code and Codex get the same marketplace and the same two plugins   | met    |       |
+| Criterion                  | Measured                                                                                                                                            | Status | Issue |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----- |
+| Cohesive modules           | 0 reviewed modules without one nameable responsibility                                                                                              | met    |       |
+| Focused functions          | 0 reviewed functions without one nameable job                                                                                                       | met    |       |
+| No unused exports          | 34 public top-level names without a direct named importer (v11.1.0 recorded 30, counting only functions and classes; 34 by this method), none added | met    |       |
+| One way                    | Both harness adapters install a list of plugins the same way                                                                                        | met    |       |
+| No suppressions            | 0 `noqa`, 0 `type: ignore`, 3 platform pragmas                                                                                                      | met    |       |
+| True names                 | 0 names that misdescribe what they hold                                                                                                             | met    |       |
+| One vocabulary             | 0 undefined terms and 0 replaced-word uses found                                                                                                    | met    |       |
+| True documents             | Every page that says what `init` installs names both plugins                                                                                        | met    |       |
+| Docs by purpose            | Tutorials, task guides, references and explanations remain separate                                                                                 | met    |       |
+| Versioned contract         | State format 10 and contract version 2, both unchanged                                                                                              | met    |       |
+| Machine-checked rules      | The 11 import-linter contracts remain; every hook passes                                                                                            | met    |       |
+| Fast readable tests        | 44.06 seconds, 1,595 tests passed, 100% statement and branch coverage                                                                               | met    |       |
+| Current tracker            | 10 open issues read; none rewritten, none closed                                                                                                    | met    |       |
+| Reviewed changes           | 1 of 1 non-Dependabot pull requests answers every definition-of-done item                                                                           | met    |       |
+| Rules not cases            | 12 ledger entries, none added                                                                                                                       | met    |       |
+| Invariants by construction | 72 nullable class fields                                                                                                                            | met    |       |
+| Few concepts               | No concept added                                                                                                                                    | met    |       |
+| Symmetry                   | Claude Code and Codex get the same marketplace and the same two plugins                                                                             | met    |       |
 
 ## Deferred work and previous findings
 
@@ -57,11 +57,18 @@ Open issues in this interval:
   repository setup and the command-line help. The largest modules and
   the longest function are as at v11.1.0: `github.py` (1,019 lines),
   `agent_rounds.py` (789) and `_build_cli_parser` (197 lines).
-- **No unused exports, One way.** The same AST pass gives the same count
-  at v11.1.0 and now; #995 added no public definition.
-  `build_plugin_installation` now takes a sequence of plugins, and each
-  adapter builds one `marketplace add` and one install per plugin, so a
-  harness gains a plugin in one place.
+- **No unused exports, One way.** This measurement counts constants and
+  type aliases as well as functions and classes, as the standard's
+  measure asks, so it finds 34 names where v11.1.0 recorded 30. The same
+  count at the v11.1.0 tag is also 34, and #995 added no public name.
+  The four that the earlier count left out still meet the bar:
+  `agent_work.AgentWorkRecord` and `github.PullRequestCheck` are type
+  aliases over document models and GitHub projections,
+  `issue_conversations.NO_REPLY` is the reply the architecture names,
+  and `state.STATE_FORMAT_VERSION` is the version that `AGENTS.md`
+  names. `build_plugin_installation` now takes a sequence of plugins,
+  and each adapter builds one `marketplace add` and one install per
+  plugin, so a harness gains a plugin in one place.
 - **No suppressions, Machine-checked rules.** The three coverage pragmas
   remain at `teardown.py:20`, `teardown.py:110` and `commands.py:270`,
   all platform arms. The import contracts and every hook pass, with the
@@ -100,9 +107,11 @@ Open issues in this interval:
 
 - `tools/measure_source.py` supplies physical module and function line
   counts; review assesses responsibility rather than imposing a limit.
-- An AST pass over `src/` counted public top-level definitions without a
-  direct named importer and class fields whose annotation admits `None`,
-  as at v11.1.0.
+- An AST pass over `src/` counted every top-level function, class,
+  assignment and `type` alias whose name has no leading underscore, and
+  that no other module under `src/` imports with
+  `from <module> import <name>`. The same pass counted class fields
+  whose annotation admits `None`.
 - An AST pass over `src/` and `tests/` listed every boolean field and
   every function returning a boolean whose name does not ask a question,
   and review read every name the interval added.
