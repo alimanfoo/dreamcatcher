@@ -1,6 +1,7 @@
 """Run Claude Code, and read what it streams back."""
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated, ClassVar, Protocol
 
@@ -147,15 +148,15 @@ class _ClaudeHarnessAdapter(HarnessAdapter):
     sign_in_check_arguments: ClassVar[tuple[str, ...]] = ("auth", "status")
 
     def build_plugin_installation(
-        self, *, marketplace: str, plugin: str
+        self, *, marketplace: str, plugins: Sequence[str]
     ) -> list[list[str]]:
-        """Return how to install the plugin for the user.
+        """Return how to install the plugins for the user.
 
-        User scope makes the plugin available in every worktree a round runs in.
+        User scope makes the plugins available in every worktree a round runs in.
         """
         return [
             ["plugin", "marketplace", "add", marketplace],
-            ["plugin", "install", plugin, "--scope", "user"],
+            *(["plugin", "install", plugin, "--scope", "user"] for plugin in plugins),
         ]
 
     def build_new_session_round(

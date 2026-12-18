@@ -46,9 +46,10 @@ The configuration lives in `dreamcatcher.toml` at the root of the main
 checkout. If it doesn't exist yet, you can create a default one with
 `dreamcatcher init`. `init` will also check that `gh`, Git and an agent
 harness, Claude Code or Codex, are ready, install the dream plugin,
-which provides the skills the agents run, and create the configuration's
-dispatch labels on GitHub. You can run it again at any time: it will
-never change an existing `dreamcatcher.toml` or label.
+which provides the skills the agents run, and the scena plugin, which
+some of those skills need, and create the configuration's dispatch
+labels on GitHub. You can run it again at any time: it will never change
+an existing `dreamcatcher.toml` or label.
 
 Agents run in your own agent harness, so your harness's settings,
 permission rules and plugins apply to them as they do to you. On top of

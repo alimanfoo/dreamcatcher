@@ -690,8 +690,8 @@ is signed in as and runs its agents through the harness.
 Then, in an ordinary clone's main checkout, they run
 `dreamcatcher init`. It checks what it will need, that it can push,
 commit and fetch the default branch, writes a default configuration with
-a route for each of the dream plugin's skills, installs the plugin, and
-creates the labels on GitHub, printing a line for each step.
+a route for each of the dream plugin's skills, installs that plugin and
+scena, and creates the labels on GitHub, printing a line for each step.
 
 If a step fails, it says how to fix it, and the user fixes it and runs
 `init` again.

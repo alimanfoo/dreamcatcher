@@ -104,15 +104,16 @@ dreamcatcher init
 `init` checks that `gh` can push to the repository, that Git can commit
 and that the default branch can be fetched. It writes a default
 `dreamcatcher.toml`, installs the
-[`dream` plugin](https://alimanfoo.github.io/dream/) for each harness
+[`dream`](https://alimanfoo.github.io/dream/) and
+[`scena`](https://alimanfoo.github.io/scena/) plugins for each harness
 the file uses, and creates the labels the file names. It prints one line
 for each step. If a step fails, `init` says how to fix it; fix it and
 run `init` again. If Codex is installed as well as Claude, the file uses
 both, so sign in to Codex too, with `codex login`.
 
-The `dream` plugin is installed at user scope, outside the repository,
-so its skills are available in the Git worktree where an assignment
-runs. The plugin provides `dream:smith`, the assignment skill this
+The plugins are installed at user scope, outside the repository, so
+their skills are available in the Git worktree where an assignment runs.
+The `dream` plugin provides `dream:smith`, the assignment skill this
 tutorial uses.
 
 The `dreamcatcher.toml` that `init` writes routes the labels

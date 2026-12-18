@@ -121,11 +121,11 @@ class HarnessAdapter(ABC):
 
     @abstractmethod
     def build_plugin_installation(
-        self, *, marketplace: str, plugin: str
+        self, *, marketplace: str, plugins: Sequence[str]
     ) -> list[list[str]]:
-        """Return the arguments of each command that installs the plugin, in order.
+        """Return the arguments of each command that installs the plugins, in order.
 
-        The marketplace is a GitHub repository as owner/name, and the plugin is
+        The marketplace is a GitHub repository as owner/name, and each plugin is
         named as plugin@marketplace. Each command runs without a prompt, and
         succeeds again when its step is already done.
         """
