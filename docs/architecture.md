@@ -1,7 +1,7 @@
 # Architecture
 
 This document says where each thing lives in the code and how the parts
-pass things to each other, while [the concepts page](concepts.md) says
+pass things to each other, while [the semantics page](semantics.md) says
 what the words mean, [the user stories](stories.md) say what the user
 does and sees, and [the standard](standard.md) says how good the work
 has to be.
@@ -662,7 +662,7 @@ request between requests and ended work, in the parent's order. A
 request card's identifier holds its label percent-encoded, so two
 distinct labels on one issue never share one.
 
-`AgentWorkStatus` is one summary status from the concepts page, derived
+`AgentWorkStatus` is one summary status from the semantics page, derived
 in one chain for every kind of agent work. `RequestStatus` gives a
 request with no open work its request status, the facts that GitHub
 holds about its issue, each as words with the issues or pull requests it

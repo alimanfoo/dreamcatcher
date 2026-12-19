@@ -18,7 +18,7 @@ or preparing a release.
 
 Run `uv run uncoded sync`, then read each of these in full:
 
-- `docs/concepts.md`
+- `docs/semantics.md`
 - `docs/stories.md`
 - `docs/architecture.md`
 - `docs/standard.md`
