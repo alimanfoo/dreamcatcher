@@ -1,7 +1,7 @@
 # User stories
 
 This document says what the user does with _dreamcatcher_, why, and what
-they see, while [the concepts page](concepts.md) says what the words
+they see, while [the semantics page](semantics.md) says what the words
 mean, [the architecture](architecture.md) says where each thing lives in
 the code and [the standard](standard.md) says how good the work has to
 be. It is an enduring part of the project.
@@ -34,8 +34,8 @@ no longer hold: a card says what is true now, or says that it cannot
 tell.
 
 Each story is told from the user's seat, in the order things happen,
-using the words in the concepts page without defining them and citing no
-rule and no mechanism. The happy paths come first, grouped as
+using the words in the semantics page without defining them and citing
+no rule and no mechanism. The happy paths come first, grouped as
 assignments, campaigns, conversations and running _dreamcatcher_, and
 each says what the user gained. Then come the user errors, each saying
 what the user needs to do, and then the expected faults.

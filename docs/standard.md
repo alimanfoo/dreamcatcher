@@ -1,8 +1,8 @@
 # Engineering standard
 
 This document says what _dreamcatcher_ holds itself to. It is the fourth
-enduring document, beside [the concepts page](concepts.md), which fixes
-the words, [the architecture](architecture.md), which fixes the
+enduring document, beside [the semantics page](semantics.md), which
+fixes the words, [the architecture](architecture.md), which fixes the
 boundaries, and [the user stories](stories.md), which fix what the user
 does and sees. This document says how good the result has to be, and how
 we tell.
@@ -95,7 +95,7 @@ progress towards the standard. Meeting the criteria is.
   read longest first.
 - Bar: zero. A function is split where a clean seam gives each part a
   job of its own, never to meet a line count. A long function that reads
-  as the steps the architecture or the concepts page lists, such as the
+  as the steps the architecture or the semantics page lists, such as the
   scheduler tick, stays whole.
 - Check: review, ordered by the line counts the release measurement
   reports and focused on any function a change grows.
@@ -144,7 +144,7 @@ progress towards the standard. Meeting the criteria is.
 
 **True documents.** The enduring documents are true.
 
-- Measure: statements in the concepts page, architecture, stories and
+- Measure: statements in the semantics page, architecture, stories and
   this document that the code contradicts.
 - Bar: zero. A pull request that moves the code past one of them
   corrects it in the same change and says so.
@@ -204,7 +204,7 @@ language.
 
 **Current tracker.** The tracker is current.
 
-- Measure: open issues that name a concept by a word the concepts page
+- Measure: open issues that name a concept by a word the semantics page
   does not use for it, or that ask for work already done.
 - Bar: zero.
 - Check: bring the open issues up to date before each release.
@@ -246,23 +246,22 @@ Elegance is not a word for "I would have done it differently".
 
 **Few concepts.**
 
-- Measure: the change to the concepts page in each pull request, against
-  the case its spec makes.
+- Measure: the change to the semantics page in each pull request,
+  against the case its spec makes.
 - Bar: a feature adds a concept only when the spec shows that the
   existing concepts cannot compose to it. Removing a concept needs no
   case.
-- Check: review, through the _Concepts' words_ question of the
-  definition of done. A spec arrives in a pull request like any other
-  change.
+- Check: review, through the _Defined words_ question of the definition
+  of done. A spec arrives in a pull request like any other change.
 
 **Symmetry.**
 
-- Measure: for concepts the concepts page treats as parallel, such as
+- Measure: for concepts the semantics page treats as parallel, such as
   the two kinds of agent work, the operations that exist for one kind
   and not the other, or exist twice.
 - Bar: parallel concepts have parallel operations with parallel names,
-  and share code where the concepts page says they are the same. An
-  asymmetry stands only where the concepts page names the difference.
+  and share code where the semantics page says they are the same. An
+  asymmetry stands only where the semantics page names the difference.
 - Check: review, reading the namespace map.
 
 ## Definition of done
@@ -277,10 +276,10 @@ A pull request is done when its author can say yes to each of these.
 - **Small and used.** Everything it adds meets the _Cohesive modules_
   and _Focused functions_ criteria, and nothing it exports is without a
   caller.
-- **Concepts' words.** Every word it introduces is in the concepts page,
-  or the page grew in the same change. A concept it adds to the concepts
-  page comes with a spec that shows the existing concepts cannot compose
-  to it.
+- **Defined words.** Every word it introduces is in the semantics page,
+  or the page grew in the same change. A concept it adds to the
+  semantics page comes with a spec that shows the existing concepts
+  cannot compose to it.
 - **Documents still true.** Any enduring document it makes false, it
   corrects.
 - **Replaced things removed.** It removes what it replaces.

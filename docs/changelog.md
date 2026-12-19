@@ -319,7 +319,7 @@ the change.
   ontology. The old address,
   `https://alimanfoo.github.io/dreamcatcher/ontology/`, no longer
   resolves. ([#829](https://github.com/alimanfoo/dreamcatcher/pull/829))
-- Each section of [Concepts](concepts.md) ends with the words that its
+- Each section of [Concepts](semantics.md) ends with the words that its
   concepts replace, such as "stage" for a sub-issue. The help of
   `dreamcatcher status` now says "requests with no open work", where it
   said "labels waiting for work".
@@ -361,7 +361,7 @@ the change.
   shows, as in "32 of 35 sub-issues closed · 6 working, 3 waiting, 1
   held, 5 completed". The "+" before the line is gone.
   ([#849](https://github.com/alimanfoo/dreamcatcher/pull/849))
-- [Concepts](concepts.md) names the card: what _dreamcatcher_ shows for
+- [Concepts](semantics.md) names the card: what _dreamcatcher_ shows for
   one piece of work, one request or one sub-issue, as a work card, a
   request card or a sub-issue card. The documentation calls each of them
   a card where it called some of them rows, and "request row" now means

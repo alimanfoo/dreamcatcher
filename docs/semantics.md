@@ -1,4 +1,18 @@
-# Concepts
+# Semantics
+
+This page sets out _dreamcatcher_'s common language: the terms for the
+software, its purpose and the domain it is used in, and what each term
+means. Everything else builds on it. The code, the documentation, the
+skills, the specifications and the issues use its terms with its
+meanings. A change that needs a new term, or a new meaning for one,
+updates this page in the same pull request. Where anything else
+disagrees with this page, it is wrong and is corrected to match.
+
+Each term has its own entry, which uses only terms defined before it.
+[Replaced words](#replaced-words), at the end of the page, lists the
+words that each term replaces. A replaced word is not used for its
+term's concept. It may still be used in another sense, as "running"
+still describes a round.
 
 This page is a glossary with rules. It names the things _dreamcatcher_
 deals with and says what the words mean, while
@@ -6,25 +20,13 @@ deals with and says what the words mean, while
 code, [the user stories](stories.md) say what the user does and sees,
 and [the standard](standard.md) says how good the work has to be.
 
-This page is an enduring part of the project: changes to the code, user
-interface, specifications, and agent contract should preserve these
-meanings or update this page deliberately.
-
 The product's name is _dreamcatcher_, in lower case even at the start of
 a sentence. The documentation sets it in italics in running text, and
 writes it plainly in headings, bold terms, code and the tool's own
 output.
 
-A section ends with the words that its concepts replace, where they
-replace any, in a line that begins "Replaces:". A replaced word is not
-used for its concept in code, documents, skills or issues. It may still
-be used in another sense, as "running" still describes a round.
-
 The dated specifications record the design of particular phases. Where
-their terminology conflicts with this document, this document is
-authoritative.
-
-Replaces: "ontology", the name that this page was first written under.
+their terminology conflicts with this page, this page is authoritative.
 
 ## Definitions
 
@@ -55,9 +57,6 @@ harness, version, capacity, interval and the dispatch routes it loaded,
 each as a dispatch label and its kind of agent work. Status reports take
 the labels they name from that record.
 
-Replaces: "installation", for a _dreamcatcher_ instance, and "run" on
-its own, for a daemon run.
-
 ### Issue and issue identifier
 
 An **issue** is a GitHub issue that _dreamcatcher_ may handle. Its
@@ -76,8 +75,6 @@ An **agent assignment identifier** is the agent work identifier of one
 agent assignment, as in `GH123-20260912-192458-assignment`. It is
 distinct from the issue identifier because an issue can receive more
 than one assignment over its lifetime.
-
-Replaces: "session" on its own, for an agent assignment.
 
 ### Pull request
 
@@ -117,14 +114,10 @@ or has a campaign on record in this instance, even after that campaign
 ends. The newest recorded campaign supplies the campaign branch when it
 is open or cancelled and its recorded pull request is open.
 
-Replaces: "stage", for a sub-issue.
-
 ### Issue conversation
 
 An **issue conversation** is _dreamcatcher_'s durable commission to an
 agent to answer the user on an issue without implementing a change.
-
-Replaces: "investigation".
 
 ### Agent work and agent work identifier
 
@@ -159,8 +152,6 @@ An **assignment skill** is an agent skill which follows _dreamcatcher_'s
 assignment skill contract and guides an agent through an agent
 assignment. It may be invoked by a dispatch recipe.
 
-Replaces: "dispatchable skill".
-
 ### Campaign skill
 
 A **campaign skill** is an agent skill which follows _dreamcatcher_'s
@@ -184,9 +175,6 @@ decides which harness config it takes. An assignment recipe normally
 invokes an assignment skill; a campaign recipe normally invokes a
 campaign skill, and a conversation recipe a conversation skill, but
 either may instead give the agent its instructions directly.
-
-Replaces: "agent recipe", "harness recipe", "harness block" and "recipe
-table".
 
 ### Dispatch label
 
@@ -257,9 +245,6 @@ A conversation round is successful only once its answer is posted on the
 issue, or the agent has answered that no reply is needed. A round whose
 answer is missing or cannot be posted is errored.
 
-Replaces: "failed", for an errored round; and "taken its turn", for a
-round that has consumed its input.
-
 ### User post and feedback
 
 A **user post** is a contribution to the work's pull request by the
@@ -298,8 +283,6 @@ errored or was interrupted is given again. Anything in the channel past
 the cursor is new, and something new calls for a round. For pull request
 posts in the newest relayed second, the post's kind and id show whether
 it was already relayed.
-
-Replaces: "delivery position" and "delivery cursor", for the cursor.
 
 ### Signal
 
@@ -378,9 +361,6 @@ A work page opens with its work card, less the latest output, which its
 feed shows. The terminal's status table shows each card as one row: the
 work, or the issue and its label, then its status, GitHub's state, then
 the detail.
-
-Replaces: "board"; and "request row", for what the user sees of a
-request, which is its request card.
 
 ### Working motif and calm field
 
@@ -649,9 +629,6 @@ it:
 - **recover**: a round with no new pull request activity or sub-issue
   notifications, given again after a round that did not finish.
 
-Replaces: "purpose", for a trigger; "carry on", for the recover trigger;
-"wind up", for wrap-up; and "main moved", for the out-of-date trigger.
-
 ### Requests
 
 A scheduler tick finds requests in two places: each dispatch label on
@@ -704,9 +681,6 @@ A request with no open work has one of these request statuses:
   improperly routed work.
 
 There is no durable issue queue.
-
-Replaces: "queued" and "waiting", for an available request; and
-"blocked" and "routing conflict", for a request status.
 
 ### Scheduling work
 
@@ -830,10 +804,6 @@ its kind, because a routing conflict does not cancel work already in
 progress. The conversation is held after that round ends, unless it is
 then in fault.
 
-Replaces: "running", for the status working; "needs attention", for
-fault; "needs user feedback" and "needs you", for idle; and "closed",
-for how a conversation ended.
-
 ### Status reports do not control work
 
 A status report may include operational facts such as the repository
@@ -850,3 +820,35 @@ a person to read.
 The status report never schedules work and is never an input to
 scheduling. Scheduling and reporting must nevertheless interpret the
 same underlying facts consistently.
+
+## Replaced words
+
+Each item names a term and the words it replaces.
+
+- This page: "concepts page", and "ontology", the name that it was first
+  written under.
+- [dreamcatcher instance and daemon](#dreamcatcher-instance-and-daemon):
+  "installation", for a _dreamcatcher_ instance, and "run" on its own,
+  for a daemon run.
+- [Agent assignment and agent assignment identifier](#agent-assignment-and-agent-assignment-identifier):
+  "session" on its own, for an agent assignment.
+- [Campaign, lead and parent issue](#campaign-lead-and-parent-issue):
+  "stage", for a sub-issue.
+- [Issue conversation](#issue-conversation): "investigation".
+- [Assignment skill](#assignment-skill): "dispatchable skill".
+- [Dispatch recipe](#dispatch-recipe): "agent recipe", "harness recipe",
+  "harness block" and "recipe table".
+- [Round outcome](#round-outcome): "failed", for an errored round; and
+  "taken its turn", for a round that has consumed its input.
+- [Channel and cursor](#channel-and-cursor): "delivery position" and
+  "delivery cursor", for the cursor.
+- [Status report](#status-report): "board"; and "request row", for what
+  the user sees of a request, which is its request card.
+- [Describing an agent round](#describing-an-agent-round): "purpose",
+  for a trigger; "carry on", for the recover trigger; "wind up", for
+  wrap-up; and "main moved", for the out-of-date trigger.
+- [Requests](#requests): "queued" and "waiting", for an available
+  request; and "blocked" and "routing conflict", for a request status.
+- [Agent work status](#agent-work-status): "running", for the status
+  working; "needs attention", for fault; "needs user feedback" and
+  "needs you", for idle; and "closed", for how a conversation ended.
