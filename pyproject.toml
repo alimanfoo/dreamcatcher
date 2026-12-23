@@ -40,17 +40,17 @@ dev = [
     "import-linter==2.17",
     "mkdocs==1.6.1",
     "mkdocs-material==9.8.2",
-    "playwright==1.65.2",
+    "playwright==1.66.0",
     "pre-commit>=4.0",
     "pytest>=9.0",
     "pytest-cov>=6.0",
     "pytest-playwright==0.10.0",
     "pytest-timeout>=2.4",
     "pytest-xdist>=3.0",
-    "ruff==0.17.6",
-    "ty==0.0.109",
-    "types-pywin32==312.0.0.20261122; sys_platform == 'win32'",
-    "uncoded==6.0.1",
+    "ruff==0.17.7",
+    "ty==1.4.0",
+    "types-pywin32==312.0.0.20261215; sys_platform == 'win32'",
+    "uncoded==8.0.0",
 ]
 
 [project.scripts]
