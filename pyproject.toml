@@ -37,20 +37,20 @@ dependencies = [
 # `[build-system]` pins it, since uv ignores build constraints.
 dev = [
     "complexipy==9.0.0",
-    "import-linter==2.17",
+    "import-linter==2.18",
     "mkdocs==1.6.1",
-    "mkdocs-material==9.8.2",
-    "playwright==1.65.2",
+    "mkdocs-material==9.8.3",
+    "playwright==1.66.1",
     "pre-commit>=4.0",
     "pytest>=9.0",
     "pytest-cov>=6.0",
     "pytest-playwright==0.10.0",
     "pytest-timeout>=2.4",
     "pytest-xdist>=3.0",
-    "ruff==0.17.6",
-    "ty==0.0.109",
-    "types-pywin32==312.0.0.20261122; sys_platform == 'win32'",
-    "uncoded==6.0.1",
+    "ruff==0.17.8",
+    "ty==1.5.0",
+    "types-pywin32==312.0.0.20261221; sys_platform == 'win32'",
+    "uncoded==8.0.0",
 ]
 
 [project.scripts]
